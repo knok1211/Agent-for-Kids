@@ -1,0 +1,469 @@
+{
+  "건물": [
+    {
+      "id": "bld_1_1",
+      "category": "건물",
+      "stage": 1,
+      "country": "대한민국",
+      "aliases": [
+        "대한민국",
+        "한국",
+        "남한",
+        "Korea",
+        "South Korea"
+      ],
+      "capital": "서울",
+      "continent": "아시아",
+      "lat": 37.5749,
+      "lng": 126.9768,
+      "heading": 0,
+      "scene_title": "전통 기와지붕과 넓은 광장이 있는 궁궐 앞 거리",
+      "climate_hint": "사계절이 뚜렷하고 여름에는 비가 많이 오며 겨울에는 추워요."
+    },
+    {
+      "id": "bld_1_2",
+      "category": "건물",
+      "stage": 1,
+      "country": "프랑스",
+      "aliases": [
+        "프랑스",
+        "France"
+      ],
+      "capital": "파리",
+      "continent": "유럽",
+      "lat": 48.8556,
+      "lng": 2.298,
+      "heading": 315,
+      "scene_title": "하늘 높이 솟은 거대한 격자 무늬 철제 탑 앞 광장",
+      "climate_hint": "일 년 내내 온화하고 비가 고르게 내리는 서안 해양성 기후예요."
+    },
+    {
+      "id": "bld_1_3",
+      "category": "건물",
+      "stage": 1,
+      "country": "이집트",
+      "aliases": [
+        "이집트",
+        "Egypt"
+      ],
+      "capital": "카이로",
+      "continent": "아프리카",
+      "lat": 29.9753,
+      "lng": 31.1376,
+      "heading": 310,
+      "scene_title": "모래 사막 위에 세워진 거대한 삼각뿔 모양 석조 유적",
+      "climate_hint": "일 년 내내 햇빛이 뜨겁고 비가 거의 내리지 않는 사막 기후예요."
+    },
+    {
+      "id": "bld_2_1",
+      "category": "건물",
+      "stage": 2,
+      "country": "인도",
+      "aliases": [
+        "인도",
+        "India"
+      ],
+      "capital": "뉴델리",
+      "continent": "아시아",
+      "lat": 27.1715,
+      "lng": 78.0421,
+      "heading": 0,
+      "scene_title": "하얀 대리석으로 만든 둥근 돔 지붕과 대칭 정원 건축물",
+      "climate_hint": "계절풍(몬순)의 영향을 받아 여름에 덥고 비가 많이 내려요."
+    },
+    {
+      "id": "bld_2_2",
+      "category": "건물",
+      "stage": 2,
+      "country": "이탈리아",
+      "aliases": [
+        "이탈리아",
+        "Italy"
+      ],
+      "capital": "로마",
+      "continent": "유럽",
+      "lat": 41.8915,
+      "lng": 12.4906,
+      "heading": 125,
+      "scene_title": "수많은 반원 아치가 겹겹이 쌓인 거대한 고대 원형 경기장",
+      "climate_hint": "여름이 덥고 건조하며 겨울이 따뜻한 지중해성 기후예요."
+    },
+    {
+      "id": "bld_2_3",
+      "category": "건물",
+      "stage": 2,
+      "country": "호주",
+      "aliases": [
+        "호주",
+        "오스트레일리아",
+        "Australia"
+      ],
+      "capital": "캔버라",
+      "continent": "오세아니아",
+      "lat": -33.8595,
+      "lng": 151.2125,
+      "heading": 40,
+      "scene_title": "바다 위에 돛단배의 돛을 펼쳐 놓은 듯한 하얀 지붕의 공연장",
+      "climate_hint": "남반구에 있어 우리나라와 계절이 반대이고 해안가가 온화해요."
+    },
+    {
+      "id": "bld_3_1",
+      "category": "건물",
+      "stage": 3,
+      "country": "스페인",
+      "aliases": [
+        "스페인",
+        "Spain"
+      ],
+      "capital": "마드리드",
+      "continent": "유럽",
+      "lat": 41.4044,
+      "lng": 2.1756,
+      "heading": 225,
+      "scene_title": "옥수수 모양의 높은 첨탑과 독특한 곡선으로 지어진 성당",
+      "climate_hint": "햇빛이 풍부하고 여름이 따뜻하며 해안가는 온화한 기후예요."
+    },
+    {
+      "id": "bld_3_2",
+      "category": "건물",
+      "stage": 3,
+      "country": "말레이시아",
+      "aliases": [
+        "말레이시아",
+        "Malaysia"
+      ],
+      "capital": "쿠알라룸푸르",
+      "continent": "아시아",
+      "lat": 3.1592,
+      "lng": 101.7131,
+      "heading": 220,
+      "scene_title": "공중 다리로 연결된 두 개의 똑같은 은빛 초고층 쌍둥이 빌딩",
+      "climate_hint": "적도 가까이에 있어 일 년 내내 덥고 소나기가 자주 내려요."
+    },
+    {
+      "id": "bld_3_3",
+      "category": "건물",
+      "stage": 3,
+      "country": "독일",
+      "aliases": [
+        "독일",
+        "Germany"
+      ],
+      "capital": "베를린",
+      "continent": "유럽",
+      "lat": 47.5553,
+      "lng": 10.7495,
+      "heading": 10,
+      "scene_title": "울창한 숲속 바위산 위에 하얀 벽과 파란 뾰족 탑을 가진 중세 성",
+      "climate_hint": "겨울에는 눈이 오고 여름에는 선선한 서안 해양성과 대륙성 사이 기후예요."
+    }
+  ],
+  "교통시설": [
+    {
+      "id": "trf_1_1",
+      "category": "교통시설",
+      "stage": 1,
+      "country": "대한민국",
+      "aliases": [
+        "대한민국",
+        "한국",
+        "남한",
+        "Korea",
+        "South Korea"
+      ],
+      "capital": "서울",
+      "continent": "아시아",
+      "lat": 37.5552,
+      "lng": 126.9721,
+      "heading": 250,
+      "scene_title": "고속열차와 지하철, 시내버스가 모이는 도심의 거대한 중앙 기차역 광장",
+      "climate_hint": "사계절이 뚜렷하고 산지가 많아 터널과 다리를 연결한 고속철도가 발달했어요."
+    },
+    {
+      "id": "trf_1_2",
+      "category": "교통시설",
+      "stage": 1,
+      "country": "영국",
+      "aliases": [
+        "영국",
+        "United Kingdom",
+        "UK"
+      ],
+      "capital": "런던",
+      "continent": "유럽",
+      "lat": 51.5009,
+      "lng": -0.1220,
+      "heading": 265,
+      "scene_title": "빨간색 2층 버스가 도로를 달리고 커다란 시계탑이 보이는 강변 다리",
+      "climate_hint": "비가 자주 오고 안개가 잘 끼지만 겨울에도 비교적 포근한 기후예요."
+    },
+    {
+      "id": "trf_1_3",
+      "category": "교통시설",
+      "stage": 1,
+      "country": "일본",
+      "aliases": [
+        "일본",
+        "Japan"
+      ],
+      "capital": "도쿄",
+      "continent": "아시아",
+      "lat": 35.6595,
+      "lng": 139.7004,
+      "scene_title": "수많은 사람들이 한꺼번에 건너는 거대한 대각선 횡단보도와 전철역",
+      "climate_hint": "사계절이 뚜렷한 섬나라로 지진과 태풍의 영향을 자주 받아요."
+    },
+    {
+      "id": "trf_2_1",
+      "category": "교통시설",
+      "stage": 2,
+      "country": "이탈리아",
+      "aliases": [
+        "이탈리아",
+        "Italy"
+      ],
+      "capital": "로마",
+      "continent": "유럽",
+      "lat": 45.4371,
+      "lng": 12.3326,
+      "scene_title": "자동차 도로 대신 물길(운하) 위를 배와 수상버스가 다니는 도시",
+      "climate_hint": "여름에는 햇살이 따뜻하고 겨울에는 온화한 지중해성 기후예요."
+    },
+    {
+      "id": "trf_2_2",
+      "category": "교통시설",
+      "stage": 2,
+      "country": "네덜란드",
+      "aliases": [
+        "네덜란드",
+        "Netherlands"
+      ],
+      "capital": "암스테르담",
+      "continent": "유럽",
+      "lat": 52.3782,
+      "lng": 4.9005,
+      "heading": 0,
+      "scene_title": "중앙역 앞 운하 다리 위로 수많은 자전거가 나란히 달리는 전용 도로",
+      "climate_hint": "땅이 평평하고 바다 바람이 불어와 자전거 교통이 아주 발달했어요."
+    },
+    {
+      "id": "trf_2_3",
+      "category": "교통시설",
+      "stage": 2,
+      "country": "미국",
+      "aliases": [
+        "미국",
+        "미합중국",
+        "USA",
+        "United States"
+      ],
+      "capital": "워싱턴 D.C.",
+      "continent": "북아메리카",
+      "lat": 37.8087,
+      "lng": -122.4750,
+      "heading": 340,
+      "scene_title": "넓은 바다 해협을 가로지르는 주황빛의 거대한 현수교 다리",
+      "climate_hint": "해안가에 안개가 자주 끼고 여름에도 시원한 바람이 불어와요."
+    },
+    {
+      "id": "trf_3_1",
+      "category": "교통시설",
+      "stage": 3,
+      "country": "스위스",
+      "aliases": [
+        "스위스",
+        "Switzerland"
+      ],
+      "capital": "베른",
+      "continent": "유럽",
+      "lat": 46.5935,
+      "lng": 7.9091,
+      "scene_title": "높은 알프스 산악 계곡을 따라 올라가는 빨간 산악 기차역",
+      "climate_hint": "산이 높고 겨울에 눈이 많이 내려 철도 교통이 아주 정교하게 발달했어요."
+    },
+    {
+      "id": "trf_3_2",
+      "category": "교통시설",
+      "stage": 3,
+      "country": "포르투갈",
+      "aliases": [
+        "포르투갈",
+        "Portugal"
+      ],
+      "capital": "리스본",
+      "continent": "유럽",
+      "lat": 38.7117,
+      "lng": -9.1365,
+      "scene_title": "언덕배기 좁은 돌길 위를 달리는 노란색 옛날 노면 전차(트램)",
+      "climate_hint": "대서양과 맞닿아 있어 겨울이 따뜻하고 여름에는 햇볕이 맑아요."
+    },
+    {
+      "id": "trf_3_3",
+      "category": "교통시설",
+      "stage": 3,
+      "country": "싱가포르",
+      "aliases": [
+        "싱가포르",
+        "Singapore"
+      ],
+      "capital": "싱가포르",
+      "continent": "아시아",
+      "lat": 1.3602,
+      "lng": 103.9896,
+      "heading": 25,
+      "scene_title": "거대한 실내 숲과 폭포가 함께 꾸며진 세계적인 국제공항",
+      "climate_hint": "적도 바로 위에 있어 일 년 내내 덥고 습한 열대 기후예요."
+    }
+  ],
+  "자연": [
+    {
+      "id": "nat_1_1",
+      "category": "자연",
+      "stage": 1,
+      "country": "대한민국",
+      "aliases": [
+        "대한민국",
+        "한국",
+        "남한",
+        "Korea",
+        "South Korea"
+      ],
+      "capital": "서울",
+      "continent": "아시아",
+      "lat": 33.4581,
+      "lng": 126.9425,
+      "scene_title": "푸른 바다 옆 검은 현무암 돌담과 분화구 언덕이 펼쳐진 화산섬",
+      "climate_hint": "사계절이 뚜렷하고 바닷바람이 강하게 부는 해양성 기후예요."
+    },
+    {
+      "id": "nat_1_2",
+      "category": "자연",
+      "stage": 1,
+      "country": "일본",
+      "aliases": [
+        "일본",
+        "Japan"
+      ],
+      "capital": "도쿄",
+      "continent": "아시아",
+      "lat": 35.4998,
+      "lng": 138.7586,
+      "scene_title": "호수 너머로 하얀 눈이 쌓인 원뿔 모양의 높은 화산이 보이는 풍경",
+      "climate_hint": "사계절이 뚜렷하고 화산 활동이 활발해 온천이 많은 섬나라예요."
+    },
+    {
+      "id": "nat_1_3",
+      "category": "자연",
+      "stage": 1,
+      "country": "캐나다",
+      "aliases": [
+        "캐나다",
+        "Canada"
+      ],
+      "capital": "오타와",
+      "continent": "북아메리카",
+      "lat": 51.4254,
+      "lng": -116.1773,
+      "scene_title": "높은 바위산과 침엽수림 사이 에메랄드빛 빙하 호수가 빛나는 풍경",
+      "climate_hint": "겨울이 길고 매우 추우며 빙하가 녹아 만든 맑은 호수가 많아요."
+    },
+    {
+      "id": "nat_2_1",
+      "category": "자연",
+      "stage": 2,
+      "country": "브라질",
+      "aliases": [
+        "브라질",
+        "Brazil"
+      ],
+      "capital": "브라질리아",
+      "continent": "남아메리카",
+      "lat": -25.6953,
+      "lng": -54.4367,
+      "scene_title": "울창한 열대 숲 사이로 어마어마한 물줄기가 쏟아지는 거대한 폭포",
+      "climate_hint": "일 년 내내 따뜻하고 비가 많이 내려 거대한 열대 우림이 자라요."
+    },
+    {
+      "id": "nat_2_2",
+      "category": "자연",
+      "stage": 2,
+      "country": "미국",
+      "aliases": [
+        "미국",
+        "미합중국",
+        "USA",
+        "United States"
+      ],
+      "capital": "워싱턴 D.C.",
+      "continent": "북아메리카",
+      "lat": 36.1069,
+      "lng": -112.1129,
+      "scene_title": "강물이 오랜 세월 깎아 만든 붉은 바위 층의 거대한 대협곡",
+      "climate_hint": "내륙 고원 지대에 있어 건조하고 낮과 밤의 기온 차가 커요."
+    },
+    {
+      "id": "nat_2_3",
+      "category": "자연",
+      "stage": 2,
+      "country": "그리스",
+      "aliases": [
+        "그리스",
+        "Greece"
+      ],
+      "capital": "아테네",
+      "continent": "유럽",
+      "lat": 36.4618,
+      "lng": 25.3753,
+      "scene_title": "새파란 바다 위 절벽을 따라 하얀 집들이 이어진 화산섬 해안",
+      "climate_hint": "여름에는 비가 거의 오지 않고 햇살이 눈부신 지중해성 기후예요."
+    },
+    {
+      "id": "nat_3_1",
+      "category": "자연",
+      "stage": 3,
+      "country": "아이슬란드",
+      "aliases": [
+        "아이슬란드",
+        "Iceland"
+      ],
+      "capital": "레이캬비크",
+      "continent": "유럽",
+      "lat": 64.3271,
+      "lng": -20.1199,
+      "scene_title": "검은 현무암 땅과 빙하 사이로 뜨거운 온천 증기가 피어오르는 들판",
+      "climate_hint": "북극권 가까이 있어 춥지만 땅속 화산 열기 때문에 온천이 많아요."
+    },
+    {
+      "id": "nat_3_2",
+      "category": "자연",
+      "stage": 3,
+      "country": "노르웨이",
+      "aliases": [
+        "노르웨이",
+        "Norway"
+      ],
+      "capital": "오슬로",
+      "continent": "유럽",
+      "lat": 62.1008,
+      "lng": 7.2059,
+      "scene_title": "가파른 절벽 사이로 깊은 바닷물이 굽이쳐 들어오는 피오르 계곡",
+      "climate_hint": "고위도에 있지만 따뜻한 바다 난류 덕분에 겨울에도 바다가 잘 얼지 않아요."
+    },
+    {
+      "id": "nat_3_3",
+      "category": "자연",
+      "stage": 3,
+      "country": "페루",
+      "aliases": [
+        "페루",
+        "Peru"
+      ],
+      "capital": "리마",
+      "continent": "남아메리카",
+      "lat": -13.1631,
+      "lng": -72.5450,
+      "scene_title": "구름이 낮게 깔린 가파른 높은 산맥과 초록빛 계단식 밭",
+      "climate_hint": "해발 고도가 매우 높은 안데스 산악 지대라 공기가 서늘하고 맑아요."
+    }
+  ]
+}

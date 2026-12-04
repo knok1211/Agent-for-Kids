@@ -1,38 +1,37 @@
-"""Streamlit prototype UI for GeoQuiz: Kids Street-View Detective Agent."""
+"""Streamlit UI for Kids Country Street-View Quiz (Google Gemini + Street View + Satellite + YouTube)."""
 
 import uuid
 
 import streamlit as st
-from langchain_core.messages import AIMessage, HumanMessage
+import streamlit.components.v1 as components
+from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 
 from graph import graph
+from nodes import _get_google_cloud_api_key
+from state import CATEGORIES
 
-st.set_page_config(
-    page_title="GeoQuiz: 어린이 거리 탐험 탐정",
-    page_icon="🕵️",
-    layout="wide",
-)
-
+CATEGORY_ICONS: dict[str, str] = {
+    "건물": "🏛️",
+    "교통시설": "🚄",
+    "자연": "🌿",
+}
 
 NODE_LABELS: dict[str, str] = {
-    "intake": "🪪 탐정 등록 정보 처리 완료",
-    "practice": "🔍 연습 탐험 문제 생성 및 안내 완료",
-    "difficulty_reasoning": "🧠 난이도 추론 및 새로운 탐험 장소 선정 완료",
-    "street_view_tool": "🌍 Google Street View 거리 사진 로드 완료",
-    "sign_analyzer": "🪧 [병렬 분석] 간판·문자 단서 추출 완료",
-    "architecture_analyzer": "🏛️ [병렬 분석] 건축·문화 단서 추출 완료",
-    "nature_analyzer": "🌿 [병렬 분석] 자연·기후 단서 추출 완료",
-    "supervisor": "🧭 탐정 본부 수퍼바이저 단서 조율 완료",
-    "storyteller": "📖 지리 튜터 스토리텔링 퀴즈 작성 완료",
-    "guardrail_reflector": "🛡️ 안전·스포일러·눈높이 검수 완료",
-    "guess_hitl": "🕵️ 추리 및 입력 의도 분석 완료",
-    "camera_navigator": "📷 카메라 시점 이동 완료",
-    "skip_problem": "⏭️ 이전 문제 정리 및 새 문제 초기화 완료",
-    "reward": "🏅 사건 해결 & 지식 도감 카드 발급 완료",
-    "video_remediation": "📺 맞춤형 지리 교육 영상 큐레이션 완료",
-    "next_round_hitl": "🔄 다음 탐험 준비 완료",
+    "onboarding": "🪪 탐험가 등록 완료",
+    "load_stage": "📚 문제 은행에서 단계별 3문항 로드 완료",
+    "prepare_question": "🌍 Google 로드뷰 & 나이별 위성사진 로드 완료",
+    "quiz_hitl": "🕵️ 힌트 생성 / LLM 정답 판별 완료",
+    "video_lesson": "📺 YouTube 학습 영상 시청 완료",
+    "advance_question": "➡️ 다음 단계/재도전 여부 확인 완료",
+    "complete": "🏆 탐험 완료 처리",
 }
+
+st.set_page_config(
+    page_title="세계 나라 로드뷰 퀴즈 탐험",
+    page_icon="🌍",
+    layout="wide",
+)
 
 
 def _get_config() -> dict:
@@ -45,18 +44,6 @@ def _extract_interrupt(result: dict) -> dict | None:
         return None
     first = interrupts[0]
     return getattr(first, "value", first)
-
-
-def _format_text(content) -> str:
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            str(item["text"])
-            for item in content
-            if isinstance(item, dict) and item.get("type") == "text" and "text" in item
-        ).strip()
-    return str(content)
 
 
 def _extract_pending_from_state() -> dict | None:
@@ -77,12 +64,11 @@ def _run_graph(payload) -> None:
 
 
 def _run_graph_with_status(payload, title: str) -> None:
-    """Stream graph updates inside st.status so the user sees each agent step in real time."""
     try:
         st.session_state.last_error = None
         pending = None
         with st.status(title, expanded=True) as status:
-            st.write("🚀 탐정 본부 에이전트들을 호출하고 있어요...")
+            st.write("🚀 탐험 에이전트를 실행하고 있어요...")
             for chunk in graph.stream(payload, _get_config(), stream_mode="updates"):
                 if "__interrupt__" in chunk:
                     pending = _extract_interrupt(chunk)
@@ -96,7 +82,7 @@ def _run_graph_with_status(payload, title: str) -> None:
                         if logs:
                             detail = f" — `{logs[-1]}`"
                     st.write(f"• {label}{detail}")
-            status.update(label="✅ 답변 준비 완료!", state="complete", expanded=False)
+            status.update(label="✅ 준비 완료!", state="complete", expanded=False)
 
         if pending is None:
             pending = _extract_pending_from_state()
@@ -107,137 +93,244 @@ def _run_graph_with_status(payload, title: str) -> None:
 
 def init_session(force_reset: bool = False) -> None:
     if force_reset or "thread_id" not in st.session_state:
-        st.session_state.thread_id = f"detective-{uuid.uuid4().hex[:8]}"
+        st.session_state.thread_id = f"quiz-{uuid.uuid4().hex[:8]}"
         st.session_state.pending_interrupt = None
+        st.session_state.selected_age = 9
+        st.session_state.selected_category = CATEGORIES[0]
+        st.session_state.balloons_shown_for = None
         st.session_state.last_error = None
-        _run_graph({"is_first_visit": True})
+        _run_graph({})
 
 
 init_session()
-
-st.title("🕵️ 어린이 거리 탐험 탐정 (GeoQuiz Detective)")
-st.caption("Google Street View 단서를 탐색하며 지리와 문화를 배우는 멀티에이전트 탐험 게임")
-
-with st.sidebar:
-    st.header("🎮 게임 제어")
-    if st.button("🔄 새 탐험 시작", use_container_width=True):
-        init_session(force_reset=True)
-        st.rerun()
-    st.caption(f"Thread ID: `{st.session_state.thread_id}`")
 
 snapshot = graph.get_state(_get_config())
 state = snapshot.values or {}
 pending = st.session_state.pending_interrupt
 
+with st.sidebar:
+    st.header("🧭 탐험 상태")
+    if state.get("nickname"):
+        st.write(f"**탐험가:** {state['nickname']} ({state.get('age')}세)")
+        st.write(f"**현재 테마:** {CATEGORY_ICONS.get(state.get('category', ''), '')} {state.get('category', '-')}")
+        done = state.get("completed_categories") or []
+        st.write(f"**완료한 테마 ({len(done)}/{len(CATEGORIES)}):**", ", ".join(done) if done else "없음")
+    if st.button("🔄 처음부터 다시 시작", use_container_width=True):
+        init_session(force_reset=True)
+        st.rerun()
+
+    with st.expander("📜 실행 로그", expanded=False):
+        for entry in reversed((state.get("execution_logs") or [])[-20:]):
+            st.text(entry)
+
+st.title("🌍 로드뷰로 떠나는 세계 나라 퀴즈 탐험")
+
 if st.session_state.get("last_error"):
     st.error(f"🚨 **API 또는 실행 오류가 발생했습니다!**\n\n`{st.session_state.last_error}`")
 
-left_col, right_col = st.columns([1.3, 1.0], gap="large")
+if not pending:
+    st.success("탐험이 종료되었습니다! 왼쪽 사이드바에서 '처음부터 다시 시작'을 눌러 새로 시작할 수 있어요.")
+    st.stop()
 
-# --- Left Column: Street View Viewer & Detective Chat ---
-with left_col:
-    st.subheader("🌍 거리뷰 탐험 창")
-    image_url = (pending or {}).get("image_url") or state.get("current_image_url")
-    if image_url:
-        st.image(
-            image_url,
-            caption=f"방위각: {state.get('heading', 0)}° | 시야각(FOV): {state.get('target_fov', 100)}°",
-            use_container_width=True,
+ptype = pending.get("type")
+
+# --- 01. 사용자 정보 입력 (온보딩) ---
+if ptype == "onboarding":
+    st.subheader("01. 탐험가 등록 & 관심사 선택")
+    nickname = st.text_input("이름(닉네임)을 입력해 주세요", placeholder="예: 지우, 탐험왕")
+
+    st.write("**나이를 선택해 주세요 (5세 ~ 13세)** — *나이에 따라 위성사진 힌트 확대 범위가 달라져요!*")
+    age_cols = st.columns(9)
+    for idx, age_val in enumerate(range(5, 14)):
+        btn_type = "primary" if st.session_state.selected_age == age_val else "secondary"
+        if age_cols[idx].button(f"{age_val}세", key=f"age_{age_val}", type=btn_type, use_container_width=True):
+            st.session_state.selected_age = age_val
+            st.rerun()
+
+    st.write(f"**관심사 카테고리를 선택해 주세요 ({len(CATEGORIES)}개 중 1개)** — *3단계 총 9문항이 출제돼요!*")
+    cat_cols = st.columns(len(CATEGORIES))
+    for idx, cat in enumerate(CATEGORIES):
+        btn_type = "primary" if st.session_state.selected_category == cat else "secondary"
+        label = f"{CATEGORY_ICONS[cat]} {cat}"
+        if cat_cols[idx].button(label, key=f"cat_{cat}", type=btn_type, use_container_width=True):
+            st.session_state.selected_category = cat
+            st.rerun()
+
+    st.divider()
+    if st.button("🚀 탐험 시작하기!", type="primary", use_container_width=True):
+        _run_graph_with_status(
+            Command(
+                resume={
+                    "nickname": nickname.strip() or "꼬마 탐험가",
+                    "age": st.session_state.selected_age,
+                    "category": st.session_state.selected_category,
+                }
+            ),
+            "🧠 LLM이 맞춤형 세계 나라 퀴즈와 거리뷰를 준비하고 있어요...",
         )
-    else:
-        st.info("탐정 등록을 마치면 거리뷰 화면이 나타납니다!")
+        st.rerun()
 
-    # Quick camera & skip buttons during guess phase
-    if pending and pending.get("type") == "guess":
-        c1, c2, c3, c4, c5 = st.columns(5)
-        if c1.button("⬅️ 왼쪽 보기", use_container_width=True):
-            _run_graph_with_status(Command(resume="왼쪽 봐줘"), "📷 카메라를 왼쪽으로 돌리는 중...")
-            st.rerun()
-        if c2.button("➡️ 오른쪽 보기", use_container_width=True):
-            _run_graph_with_status(Command(resume="오른쪽 봐줘"), "📷 카메라를 오른쪽으로 돌리는 중...")
-            st.rerun()
-        if c3.button("🔍 확대하기", use_container_width=True):
-            _run_graph_with_status(Command(resume="확대해줘"), "🔍 화면을 확대하는 중...")
-            st.rerun()
-        if c4.button("🔭 넓게 보기", use_container_width=True):
-            _run_graph_with_status(Command(resume="멀리 축소해줘"), "🔭 화면을 넓히는 중...")
-            st.rerun()
-        if c5.button("⏭️ 다른 문제", use_container_width=True):
-            _run_graph_with_status(Command(resume="다른 문제 내줘"), "🗺️ 새로운 탐험 장소를 찾는 중...")
-            st.rerun()
+# --- 03. 단계별 로드뷰 문제 풀이 ---
+elif ptype == "quiz":
+    stage = state.get("current_stage", 1)
+    q_idx = state.get("question_index", 0)
+    stage_total = len(state.get("stage_questions") or [])
+    total_solved = state.get("total_solved", 0)
+    is_retry = state.get("is_retry_phase", False)
 
-    st.subheader("💬 탐정 본부 대화창")
-    chat_box = st.container(height=360)
-    with chat_box:
-        for msg in state.get("messages") or []:
-            role = "user" if isinstance(msg, HumanMessage) else "assistant"
-            with st.chat_message(role):
-                st.markdown(_format_text(msg.content))
+    m1, m2, m3 = st.columns(3)
+    m1.metric("현재 단계", f"{stage}단계 / 3단계")
+    m2.metric("현재 문항", f"{'🔁 재도전 ' if is_retry else ''}{q_idx + 1} / {stage_total}")
+    m3.metric("전체 진행도", f"{total_solved} / 9 문항")
+    st.progress(min(1.0, total_solved / 9.0))
 
-        if pending:
-            prompt_text = _format_text(pending.get("prompt") or pending.get("message") or "")
-            # Avoid duplicating if already in messages
-            existing_contents = {_format_text(m.content) for m in (state.get("messages") or []) if isinstance(m, AIMessage)}
-            if prompt_text and prompt_text not in existing_contents:
-                with st.chat_message("assistant"):
-                    st.markdown(prompt_text)
+    if state.get("last_feedback"):
+        if state.get("last_action") == "correct":
+            st.success(state["last_feedback"])
+        else:
+            st.info(state["last_feedback"])
 
-    if pending:
-        user_input = st.chat_input("답변이나 추리, 카메라 명령(예: '왼쪽 봐줘', '다른 문제')을 입력하세요!")
-        if user_input:
+    left_col, right_col = st.columns([1.15, 1.0], gap="large")
+
+    with left_col:
+        st.subheader("📷 거리 로드뷰 (마우스로 드래그해 둘러보세요!)")
+        sv_lat = state.get("street_view_lat")
+        sv_lng = state.get("street_view_lng")
+        maps_key = _get_google_cloud_api_key()
+        if maps_key and sv_lat is not None and sv_lng is not None:
+            panorama_html = f"""
+            <div id="pano" style="width:100%; height:380px; border-radius:12px; overflow:hidden; background:#0f172a;"></div>
+            <img id="pano-fallback" src="{state.get('street_view_uri', '')}" style="display:none; width:100%; border-radius:12px;" />
+            <script>
+              function showFallback() {{
+                document.getElementById('pano').style.display = 'none';
+                document.getElementById('pano-fallback').style.display = 'block';
+              }}
+              window.gm_authFailure = showFallback;
+              function initPano() {{
+                try {{
+                  new google.maps.StreetViewPanorama(document.getElementById('pano'), {{
+                    position: {{ lat: {float(sv_lat)}, lng: {float(sv_lng)} }},
+                    pov: {{ heading: {int(state.get('street_view_heading', 0))}, pitch: 5 }},
+                    zoom: 1,
+                    addressControl: false,
+                    showRoadLinks: true,
+                    panControl: true,
+                    zoomControl: true,
+                    fullscreenControl: true
+                  }});
+                }} catch (e) {{
+                  showFallback();
+                }}
+              }}
+            </script>
+            <script async defer src="https://maps.googleapis.com/maps/api/js?key={maps_key}&callback=initPano" onerror="showFallback()"></script>
+            """
+            components.html(panorama_html, height=390)
+        else:
+            st.image(state["street_view_uri"], use_container_width=True)
+
+        # 대화 분석 결과 힌트가 제공되면 자동으로 시각/텍스트 힌트 카드 표시
+        if state.get("hint1_used"):
+            st.success(f"🛰️ **힌트 1 (위성사진)** — {state.get('satellite_zoom_label', '')}")
+            st.image(state["satellite_uri"], use_container_width=True)
+            if state.get("hint1_text"):
+                st.write(state["hint1_text"])
+
+        if state.get("hint2_used"):
+            st.warning(f"📝 **힌트 2 (수도 & 기후 특징)**\n\n{state.get('hint2_text', '')}")
+
+    with right_col:
+        st.subheader("💬 지리 튜터 대화창")
+        chat_box = st.container(height=420)
+        with chat_box:
+            for msg in state.get("messages") or []:
+                role = "user" if isinstance(msg, HumanMessage) else "assistant"
+                with st.chat_message(role):
+                    st.markdown(msg.content)
+
+        user_msg = st.chat_input("나라 이름을 맞히거나 '어려워요', '힌트 주세요'처럼 편하게 말해 보세요!")
+        if user_msg:
             with chat_box:
                 with st.chat_message("user"):
-                    st.markdown(user_input)
+                    st.markdown(user_msg)
                 with st.chat_message("assistant"):
                     _run_graph_with_status(
-                        Command(resume=user_input),
-                        "🕵️ 탐정 본부가 단서를 분석하고 답변을 준비하고 있어요...",
+                        Command(resume={"text": user_msg}),
+                        "🕵️ 대화를 분석하고 답변/힌트를 준비하고 있어요...",
                     )
             st.rerun()
+
+# --- 04. 오답 학습 영상 시청 화면 (YouTube API) ---
+elif ptype == "video_lesson":
+    question = pending.get("question") or state.get("current_question") or {}
+    video = pending.get("video") or state.get("current_video") or {}
+
+    st.error(state.get("last_feedback") or "아쉬워요! 학습 영상을 보고 다시 도전해 보자!")
+    st.subheader(f"📺 오답 학습 영상: {video.get('title', '')}")
+
+    v_col, info_col = st.columns([1.25, 1.0], gap="large")
+    with v_col:
+        if video.get("url"):
+            st.video(video["url"])
+        st.caption(f"채널: {video.get('channel', 'YouTube')} | [YouTube에서 보기]({video.get('url', '')})")
+
+    with info_col:
+        st.info(f"🌍 **이 나라는 `{question.get('country')}`이에요!** (수도: {question.get('capital')})")
+        st.write("**핵심 학습 포인트:**")
+        for pt in video.get("study_points") or []:
+            st.write(f"- {pt}")
+        st.caption("※ 현재 단계의 나머지 문제를 모두 푼 뒤, 틀렸던 이 문제를 다시 풀게 됩니다!")
+
+    if st.button("✅ 영상 시청 완료! 다음으로 이동", type="primary", use_container_width=True):
+        _run_graph_with_status(
+            Command(resume={"action": "video_done"}),
+            "➡️ 다음 문제를 준비하고 있어요...",
+        )
+        st.rerun()
+
+# --- 05. 학습 완료 축하 및 다른 카테고리 유도 ---
+elif ptype == "completed":
+    nickname = pending.get("nickname") or state.get("nickname", "꼬마 탐험가")
+    finished_cat = pending.get("category") or state.get("category", "")
+    remaining = pending.get("remaining_categories") or []
+
+    if st.session_state.balloons_shown_for != finished_cat:
+        st.balloons()
+        st.session_state.balloons_shown_for = finished_cat
+
+    st.markdown(
+        f"""
+        <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #78350f;
+                    border-radius: 16px; padding: 32px; text-align: center; border: 3px solid #f59e0b;">
+            <div style="font-size: 64px;">🏆🎉</div>
+            <h2 style="margin: 8px 0;">축하해요, {nickname} 탐험가님!</h2>
+            <p style="font-size: 18px; margin: 0;">
+                <b>{CATEGORY_ICONS.get(finished_cat, '')} {finished_cat}</b> 테마 3단계 총 9문항을 모두 정복했어요!
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.write("")
+    if remaining:
+        st.subheader("🌟 아직 완료하지 않은 다른 카테고리에도 도전해 볼까요?")
+        cols = st.columns(len(remaining))
+        for idx, cat in enumerate(remaining):
+            if cols[idx].button(
+                f"{CATEGORY_ICONS[cat]} {cat} 탐험 시작",
+                key=f"next_cat_{cat}",
+                type="primary",
+                use_container_width=True,
+            ):
+                _run_graph_with_status(
+                    Command(resume={"category": cat}),
+                    f"🚀 '{cat}' 테마 문제를 생성하고 있어요...",
+                )
+                st.rerun()
     else:
-        st.success("이번 탐험이 종료되었습니다! 왼쪽 사이드바에서 '새 탐험 시작'을 눌러 다시 시작할 수 있어요.")
-
-# --- Right Column: Agent Execution Logs & DetectiveState Visualization ---
-with right_col:
-    st.subheader("🧭 탐정 노트 & 에이전트 상태")
-
-    p1, p2, p3 = st.columns(3)
-    p1.metric("나이", f"{state.get('age', '-')}세")
-    p2.metric("난이도", state.get("difficulty_level", "-"))
-    p3.metric("오답 횟수", f"{state.get('attempt_count', 0)} / 3")
-
-    with st.expander("🔍 병렬 시각 분석 단서 (VisualClues)", expanded=True):
-        clues = state.get("visual_clues") or {}
-        st.write("**간판·문자:**", clues.get("sign_and_text") or "-")
-        st.write("**건축·문화:**", clues.get("architecture") or "-")
-        st.write("**자연·기후:**", clues.get("nature_and_climate") or "-")
-        st.write("**격리된 스포일러:**", ", ".join(clues.get("spoiler_keywords") or []) or "-")
-
-    with st.expander("🛡️ 난이도 추론 & 안전 검수 루프 (Reflection)", expanded=True):
-        st.write("**관심사:**", state.get("interest") or "-")
-        st.write("**힌트 전략:**", state.get("hint_strategy") or "-")
-        st.write("**검수 반성 횟수:**", state.get("reflection_count", 0))
-        critiques = state.get("critique_history") or []
-        if critiques:
-            st.warning("검수 피드백 이력: " + " | ".join(critiques))
-
-    with st.expander("🏅 지식 도감 & 학습 이력 (Cross-Episode)", expanded=True):
-        cards = state.get("knowledge_cards") or []
-        if cards:
-            for card in cards:
-                st.success(card)
-        else:
-            st.caption("아직 수집된 지식 카드가 없습니다.")
-
-        weak = state.get("weak_themes") or []
-        if weak:
-            st.info("복습 필요 테마: " + ", ".join(weak))
-
-        video = state.get("recommended_video")
-        if video:
-            st.markdown(f"**📺 추천 복습 영상:** [{video['title']}]({video['url']})")
-
-    with st.expander("📜 실시간 에이전트 실행 로그", expanded=False):
-        logs = state.get("execution_logs") or []
-        for entry in reversed(logs[-25:]):
-            st.text(entry)
+        st.success("👑 와! 5개 모든 카테고리를 전부 정복한 세계 최고 지리 탐험가가 되었어요!")
+        if st.button("🎉 탐험 마무리하기", use_container_width=True):
+            _run_graph(Command(resume="quit"))
+            st.rerun()

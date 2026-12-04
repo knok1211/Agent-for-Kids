@@ -1,194 +1,196 @@
-"""Automated workflow tests for GeoQuiz Detective Agent (offline with fake LLM)."""
+"""Automated workflow tests for the conversational 3-stage Kids Country Street-View Quiz."""
 
+import json
+import os
 import uuid
-from langchain_core.messages import AIMessage
+from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 import nodes
 from graph import build_graph
 from state import (
-    ArchitectureAnalysis,
-    DifficultyPlan,
-    GuardrailResult,
-    NatureAnalysis,
-    PracticePlacePlan,
-    SignAnalysis,
-    UserIntent,
+    CATEGORIES,
+    QuizDialogDecision,
+    VideoSummaryPlan,
 )
 
 
 class FakeStructuredLLM:
-    def __init__(self, schema, script_state):
+    def __init__(self, schema):
         self.schema = schema
-        self.script_state = script_state
 
     def invoke(self, messages, *args, **kwargs):
-        if self.schema is PracticePlacePlan:
-            return PracticePlacePlan(
-                name="에펠탑 (파리)",
-                country="프랑스",
-                aliases=["에펠탑", "파리", "프랑스", "eiffel", "paris"],
-                lat=48.8584,
-                lng=2.2945,
-                geo_concept="유럽의 철골 탑과 도시 광장",
-                intro_clues="프랑스어 표지판과 높은 철제 탑, 넓은 잔디 광장이 보입니다.",
-            )
-        if self.schema is DifficultyPlan:
-            self.script_state["difficulty_calls"] += 1
-            return DifficultyPlan(
-                difficulty_level="easy",
-                target_fov=100,
-                selected_place_name="제주도 성산일출봉 돌담길",
-                country="대한민국",
-                aliases=["제주", "제주도", "성산일출봉", "한국", "대한민국"],
-                lat=33.4581,
-                lng=126.9425,
-                geo_concept="화산섬의 현무암 돌담과 바닷바람",
-                hint_strategy="현무암 돌담과 바다 단서를 공룡 탐험에 비유해 설명하세요.",
-                reasoning="테스트용 실시간 난이도 및 장소 생성",
-            )
-        if self.schema is SignAnalysis:
-            return SignAnalysis(
-                sign_and_text="한글로 된 해녀의 집 표지판과 올레길 안내 표식이 보입니다.",
-                spoiler_keywords=["제주", "제주도", "성산일출봉", "대한민국"],
-            )
-        if self.schema is ArchitectureAnalysis:
-            return ArchitectureAnalysis(
-                architecture="구멍이 송송 뚫린 검은 현무암 돌담과 낮은 지붕의 집들이 보입니다.",
-            )
-        if self.schema is NatureAnalysis:
-            return NatureAnalysis(
-                nature_and_climate="푸른 바다와 야자수, 강한 바닷바람이 부는 해양성 기후입니다.",
-            )
-        if self.schema is GuardrailResult:
-            self.script_state["guardrail_calls"] += 1
-            return GuardrailResult(is_passed=True, critique="PASS")
-        if self.schema is UserIntent:
-            text = str(messages[-1].content).lower()
-            is_correct = "제주" in text or "성산" in text
-            return UserIntent(
-                user_action="guess",
-                is_correct_guess=is_correct,
-                reason="테스트 판별",
-            )
+        if self.schema is QuizDialogDecision:
+            sys_text = str(messages[0].content)
+            user_line = str(messages[-1].content).split("아이의 새 입력:")[-1].strip()
+            expected = sys_text.split("현재 문제 정답 나라:")[1].split("(")[0].strip()
+
+            if "힌트" in user_line or "어려워" in user_line:
+                if "힌트1(위성사진) 제공됨: False" in sys_text:
+                    return QuizDialogDecision(
+                        intent="need_hint1",
+                        reply_message="위성사진을 함께 볼까요? 어느 대륙인지 찾아보세요!",
+                    )
+                return QuizDialogDecision(
+                    intent="need_hint2",
+                    reply_message="수도 이름과 기후 특징 힌트를 드릴게요!",
+                )
+            if "?" in user_line and expected not in user_line:
+                return QuizDialogDecision(
+                    intent="chat",
+                    reply_message="좋은 질문이에요! 주변 건물과 나무를 살펴보세요.",
+                )
+            if expected == user_line:
+                return QuizDialogDecision(intent="guess_correct", reply_message="정답이에요!")
+            return QuizDialogDecision(intent="guess_wrong", reply_message="아쉬워요! 영상을 보고 다시 도전해요.")
+
+        if self.schema is VideoSummaryPlan:
+            return VideoSummaryPlan(study_points=["핵심 지리 포인트 1", "핵심 지리 포인트 2"])
+
         raise ValueError(f"Unexpected schema: {self.schema}")
 
 
 class FakeLLM:
-    def __init__(self):
-        self.script_state = {
-            "difficulty_calls": 0,
-            "guardrail_calls": 0,
-            "story_calls": 0,
-            "inject_spoiler_once": True,
-        }
-
     def with_structured_output(self, schema):
-        return FakeStructuredLLM(schema, self.script_state)
-
-    def invoke(self, messages, *args, **kwargs):
-        self.script_state["story_calls"] += 1
-        if self.script_state["inject_spoiler_once"]:
-            self.script_state["inject_spoiler_once"] = False
-            return AIMessage(content="여기는 제주도 성산일출봉이에요! 검은 돌담을 보세요.")
-        return AIMessage(
-            content=[
-                {
-                    "type": "text",
-                    "text": "공룡 발자국이 남았을 것 같은 검은 돌담과 푸른 바다가 보여요! 어디일까요?",
-                    "extras": {"signature": "test_sig"},
-                }
-            ]
-        )
+        return FakeStructuredLLM(schema)
 
 
-def test_full_detective_workflow():
-    fake_llm = FakeLLM()
-    nodes.llm = fake_llm
-    nodes.fetch_street_view_image = lambda lat, lng, heading=0, fov=80: {
-        "image_url": f"https://example.com/sv?lat={lat}&lng={lng}&heading={heading}&fov={fov}",
-        "metadata": {"lat": lat, "lng": lng, "heading": heading, "fov": fov},
+def test_quiz_bank_structure():
+    bank_path = Path(__file__).with_name("quiz_bank.json")
+    with bank_path.open("r", encoding="utf-8") as f:
+        bank = json.load(f)
+
+    assert list(bank.keys()) == CATEGORIES == ["건물", "교통시설", "자연"]
+    total = 0
+    for cat in CATEGORIES:
+        items = bank[cat]
+        assert len(items) == 9
+        for stg in (1, 2, 3):
+            assert len([q for q in items if q["stage"] == stg]) == 3
+        total += len(items)
+    assert total == 27
+
+
+def test_satellite_zoom_by_age():
+    os.environ["GOOGLE_MAPS_API_KEY"] = "test_key"
+    orig_urlopen = nodes.urllib.request.urlopen
+
+    class _DummyResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    nodes.urllib.request.urlopen = lambda req, timeout=10: _DummyResp()
+    try:
+        url_young, lbl_young = nodes.fetch_satellite_image(37.5, 127.0, "아시아", age=6)
+        url_mid, lbl_mid = nodes.fetch_satellite_image(37.5, 127.0, "아시아", age=9)
+        url_old, lbl_old = nodes.fetch_satellite_image(37.5, 127.0, "아시아", age=12)
+    finally:
+        nodes.urllib.request.urlopen = orig_urlopen
+
+    assert "zoom=6" in url_young and "저학년" in lbl_young
+    assert "zoom=4" in url_mid and "중간" in lbl_mid
+    assert "zoom=3" in url_old and "고학년" in lbl_old
+    assert "maptype=satellite" in url_young
+
+
+def test_full_3stage_country_quiz_workflow():
+    nodes.llm = FakeLLM()
+    nodes.fetch_street_view_image = lambda lat, lng, heading=0, fov=90: {
+        "image_url": f"https://maps.googleapis.com/maps/api/streetview?location={lat},{lng}",
+        "lat": lat,
+        "lng": lng,
     }
-    nodes.search_educational_youtube = lambda geo_concept, age, place_name="": {
-        "title": f"{place_name} - {geo_concept}",
-        "video_id": "test_vid",
-        "url": "https://www.youtube.com/watch?v=test_vid",
-        "channel": "Test Channel",
-        "transcript_summary": f"{place_name}의 {geo_concept} 해설입니다.",
+    nodes.fetch_satellite_image = lambda lat, lng, continent, age: (
+        f"https://maps.googleapis.com/maps/api/staticmap?center={lat},{lng}&zoom={6 if age <= 7 else 4}&maptype=satellite",
+        f"저학년 맞춤 확대 (zoom=6 · {continent})" if age <= 7 else f"중간 확대 (zoom=4 · {continent})",
+    )
+    nodes.search_educational_youtube = lambda country, category, climate_hint, age: {
+        "title": f"{country} 어린이 지리 탐험",
+        "video_id": "test123",
+        "url": "https://www.youtube.com/watch?v=test123",
+        "channel": "키즈 지리",
+        "study_points": [f"{country} 포인트 1", f"{country} 포인트 2"],
     }
+
     g = build_graph(checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": f"test-{uuid.uuid4().hex[:8]}"}}
 
-    # 1. Start -> intake HITL
-    res = g.invoke({"is_first_visit": True}, config)
-    assert res["__interrupt__"][0].value["type"] == "intake"
+    # 1. Start -> onboarding
+    res = g.invoke({}, config)
+    assert res["__interrupt__"][0].value["type"] == "onboarding"
 
-    # 2. Intake answer -> practice HITL (dynamic practice place)
-    res = g.invoke(Command(resume="9살, 공룡"), config)
-    assert res["__interrupt__"][0].value["type"] == "practice"
-
-    # 3. Practice answer -> difficulty -> street_view -> parallel 3 analyzers -> supervisor -> storyteller -> guardrail -> guess HITL
-    res = g.invoke(Command(resume="에펠탑"), config)
-    assert res["__interrupt__"][0].value["type"] == "guess"
+    # 2. Onboarding (age=6, category='자연') -> Stage 1 Q1 (대한민국)
+    res = g.invoke(Command(resume={"nickname": "지우", "age": 6, "category": "자연"}), config)
+    assert res["__interrupt__"][0].value["type"] == "quiz"
     state = g.get_state(config).values
-    assert state["age"] == 9
-    assert state["interest"] == "공룡"
-    assert state["is_first_visit"] is False
-    assert state["reflection_count"] == 2
-    assert len(state["critique_history"]) == 1
-    assert state["visual_clues"]["sign_and_text"]
-    assert state["visual_clues"]["architecture"]
-    assert state["visual_clues"]["nature_and_climate"]
+    assert state["current_stage"] == 1
+    assert state["current_question"]["country"] == "대한민국"
 
-    # 4. Camera move ("왼쪽 봐줘") -> heading changes by -90 (270)
-    res = g.invoke(Command(resume="왼쪽 봐줘"), config)
-    assert res["__interrupt__"][0].value["type"] == "guess"
+    # 3. Conversational hint detection (no buttons):
+    #    1st request -> hint1 (satellite), 2nd request -> hint2 (text), chat -> stays on quiz
+    g.invoke(Command(resume="어려워요, 힌트 주세요"), config)
+    assert g.get_state(config).values["hint1_used"] is True
+    assert g.get_state(config).values["hint1_text"]
+
+    g.invoke(Command(resume="하나 더 힌트 주세요"), config)
+    assert g.get_state(config).values["hint2_used"] is True
+    assert g.get_state(config).values["hint2_text"]
+
+    g.invoke(Command(resume="나무가 많나요?"), config)
+    assert g.get_state(config).values["last_action"] == "chat"
+
+    # 4. Stage 1 Q1 correct ('대한민국') -> Stage 1 Q2 ('일본')
+    g.invoke(Command(resume="대한민국"), config)
+    assert g.get_state(config).values["question_index"] == 1
+
+    # 5. Stage 1 Q2 wrong -> YouTube video_lesson -> video_done -> Stage 1 Q3 ('캐나다')
+    res = g.invoke(Command(resume="브라질"), config)
+    assert res["__interrupt__"][0].value["type"] == "video_lesson"
+    g.invoke(Command(resume={"action": "video_done"}), config)
+    assert g.get_state(config).values["question_index"] == 2
+
+    # 6. Stage 1 Q3 correct ('캐나다') -> Retry wrong Q2 ('일본')
+    g.invoke(Command(resume="캐나다"), config)
     state = g.get_state(config).values
-    assert state["heading"] == 270
+    assert state["is_retry_phase"] is True
+    assert state["current_question"]["country"] == "일본"
 
-    # 4-1. Skip problem with region request ("우리나라 문제로 내줘") -> skip_problem_node -> new problem at guess HITL
-    res = g.invoke(Command(resume="우리나라 문제로 내줘"), config)
-    assert res["__interrupt__"][0].value["type"] == "guess"
+    # 7. Retry Q2 correct ('일본') -> Stage 2
+    g.invoke(Command(resume="일본"), config)
     state = g.get_state(config).values
-    assert state["attempt_count"] == 0
-    assert state["last_user_input"] == "우리나라 문제로 내줘"
-    assert len(state["learning_history"]) == 1
-    assert state["learning_history"][0]["is_solved"] is False
-    assert len(state["weak_themes"]) == 1
+    assert state["current_stage"] == 2
+    assert state["is_retry_phase"] is False
+    assert state["total_solved"] == 3
 
-    # 5. Three wrong guesses -> video_remediation -> next_round HITL
-    res = g.invoke(Command(resume="남극"), config)
-    assert res["__interrupt__"][0].value["type"] == "guess"
-    res = g.invoke(Command(resume="사막"), config)
-    assert res["__interrupt__"][0].value["type"] == "guess"
-    res = g.invoke(Command(resume="북극"), config)
-    assert res["__interrupt__"][0].value["type"] == "next_round"
+    # 8. Stage 2 all 3 correct ('브라질', '미국', '그리스') -> Stage 3
+    for ans in ["브라질", "미국", "그리스"]:
+        g.invoke(Command(resume=ans), config)
+    assert g.get_state(config).values["current_stage"] == 3
 
+    # 9. Stage 3 all 3 correct ('아이슬란드', '노르웨이', '페루') -> Completed screen
+    for ans in ["아이슬란드", "노르웨이", "페루"]:
+        res = g.invoke(Command(resume=ans), config)
+    assert res["__interrupt__"][0].value["type"] == "completed"
     state = g.get_state(config).values
-    assert state["recommended_video"] is not None
-    assert len(state["learning_history"]) == 2
-    assert state["learning_history"][1]["is_solved"] is False
+    assert state["total_solved"] == 9
+    assert state["completed_categories"] == ["자연"]
 
-    # 6. Next round -> round variables reset, history preserved -> guess HITL
-    res = g.invoke(Command(resume="다음"), config)
-    assert res["__interrupt__"][0].value["type"] == "guess"
+    # 10. Choose another category ('교통시설') -> Stage 1 starts
+    res = g.invoke(Command(resume={"category": "교통시설"}), config)
+    assert res["__interrupt__"][0].value["type"] == "quiz"
     state = g.get_state(config).values
-    assert state["attempt_count"] == 0
-    assert len(state["learning_history"]) == 2
+    assert state["category"] == "교통시설"
+    assert state["current_stage"] == 1
+    assert state["total_solved"] == 0
 
-    # 7. Correct guess -> reward -> next_round HITL -> quit -> END
-    res = g.invoke(Command(resume="제주도!"), config)
-    assert res["__interrupt__"][0].value["type"] == "next_round"
-    state = g.get_state(config).values
-    assert len(state["knowledge_cards"]) == 1
-    assert len(state["learning_history"]) == 3
-    assert state["learning_history"][2]["is_solved"] is True
-
-    res = g.invoke(Command(resume="종료"), config)
-    assert "__interrupt__" not in res or not res["__interrupt__"]
-    print("ALL GEOQUIZ WORKFLOW TESTS PASSED!")
+    print("ALL CONVERSATIONAL 27-QUESTION QUIZ TESTS PASSED!")
 
 
 if __name__ == "__main__":
-    test_full_detective_workflow()
+    test_quiz_bank_structure()
+    test_satellite_zoom_by_age()
+    test_full_3stage_country_quiz_workflow()
