@@ -1,0 +1,1677 @@
+{
+  "schema_version": 2,
+  "base_directory": "mock_data",
+  "runtime_requires_api": false,
+  "image_size": {
+    "width": 1280,
+    "height": 720
+  },
+  "initial_view": "front",
+  "questions": [
+    {
+      "id": "bld_1_1",
+      "category": "건물",
+      "stage": 1,
+      "country": "대한민국",
+      "aliases": [
+        "대한민국",
+        "한국",
+        "남한",
+        "Korea",
+        "South Korea"
+      ],
+      "scene_title": "전통 기와지붕과 넓은 광장이 있는 궁궐 앞 거리",
+      "images": {
+        "left": "buildings/stage_1/bld_1_1/left.jpg",
+        "front": "buildings/stage_1/bld_1_1/front.jpg",
+        "right": "buildings/stage_1/bld_1_1/right.jpg",
+        "satellite_hint": "buildings/stage_1/bld_1_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아의 동쪽에 있어요. 땅의 세 면이 바다와 맞닿아 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_1/bld_1_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 서울이에요. 이곳은 여름에 덥고 비가 많이 오며, 겨울에는 추워요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Cyu12DD93RYAAAQINlDbmA&heading=335.268&pitch=10.0&fov=90.0",
+          "pano": "Cyu12DD93RYAAAQINlDbmA",
+          "capture_date": "2013년 11월",
+          "heading": 335.268,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Cyu12DD93RYAAAQINlDbmA&heading=355.268&pitch=10.0&fov=90.0",
+          "pano": "Cyu12DD93RYAAAQINlDbmA",
+          "capture_date": "2013년 11월",
+          "heading": 355.268,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Cyu12DD93RYAAAQINlDbmA&heading=15.268&pitch=10.0&fov=90.0",
+          "pano": "Cyu12DD93RYAAAQINlDbmA",
+          "capture_date": "2013년 11월",
+          "heading": 15.268,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=37.5749%2C126.9768&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "bld_1_2",
+      "category": "건물",
+      "stage": 1,
+      "country": "프랑스",
+      "aliases": [
+        "프랑스",
+        "France"
+      ],
+      "scene_title": "하늘 높이 솟은 거대한 격자 무늬 철제 탑 앞 광장",
+      "images": {
+        "left": "buildings/stage_1/bld_1_2/left.jpg",
+        "front": "buildings/stage_1/bld_1_2/front.jpg",
+        "right": "buildings/stage_1/bld_1_2/right.jpg",
+        "satellite_hint": "buildings/stage_1/bld_1_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 서쪽에 있는 나라예요. 위성사진 가운데의 넓은 땅 서쪽에는 바다가 있고, 남동쪽에는 높은 산맥이 이어져요.",
+          "image": "buildings/stage_1/bld_1_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 파리예요. 이곳은 여름과 겨울의 기온 차이가 아주 크지 않고, 비가 여러 계절에 내려요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Y6QmZI-mQsESy8rfUxECCA&heading=307.0&pitch=17.0&fov=90.0",
+          "pano": "Y6QmZI-mQsESy8rfUxECCA",
+          "capture_date": "2022년 5월",
+          "heading": 307.0,
+          "pitch": 17.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Y6QmZI-mQsESy8rfUxECCA&heading=315.0&pitch=17.0&fov=90.0",
+          "pano": "Y6QmZI-mQsESy8rfUxECCA",
+          "capture_date": "2022년 5월",
+          "heading": 315.0,
+          "pitch": 17.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Y6QmZI-mQsESy8rfUxECCA&heading=323.0&pitch=17.0&fov=90.0",
+          "pano": "Y6QmZI-mQsESy8rfUxECCA",
+          "capture_date": "2022년 5월",
+          "heading": 323.0,
+          "pitch": 17.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@46.8,2.4,2886771m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_1_3",
+      "category": "건물",
+      "stage": 1,
+      "country": "이집트",
+      "aliases": [
+        "이집트",
+        "Egypt"
+      ],
+      "scene_title": "모래 사막 위에 세워진 거대한 삼각뿔 모양 석조 유적",
+      "images": {
+        "left": "buildings/stage_1/bld_1_3/left.jpg",
+        "front": "buildings/stage_1/bld_1_3/front.jpg",
+        "right": "buildings/stage_1/bld_1_3/right.jpg",
+        "satellite_hint": "buildings/stage_1/bld_1_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아프리카의 북동쪽에 있어요. 사막 사이로 긴 나일강이 흘러요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_1/bld_1_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 카이로예요. 사진 속 지역은 햇볕이 강하고 비가 드물게 오는 사막 지역이에요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RrzOB7x2X6Fz7l_2SC1H9Q&heading=13.0&pitch=10.0&fov=90.0",
+          "pano": "RrzOB7x2X6Fz7l_2SC1H9Q",
+          "capture_date": "2013년 6월",
+          "heading": 13.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RrzOB7x2X6Fz7l_2SC1H9Q&heading=33.0&pitch=10.0&fov=90.0",
+          "pano": "RrzOB7x2X6Fz7l_2SC1H9Q",
+          "capture_date": "2013년 6월",
+          "heading": 33.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RrzOB7x2X6Fz7l_2SC1H9Q&heading=53.0&pitch=10.0&fov=90.0",
+          "pano": "RrzOB7x2X6Fz7l_2SC1H9Q",
+          "capture_date": "2013년 6월",
+          "heading": 53.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@29.9753,32.8514672,3652983m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_2_1",
+      "category": "건물",
+      "stage": 2,
+      "country": "인도",
+      "aliases": [
+        "인도",
+        "India"
+      ],
+      "scene_title": "하얀 대리석으로 만든 둥근 돔 지붕과 대칭 정원 건축물",
+      "images": {
+        "left": "buildings/stage_2/bld_2_1/left.jpg",
+        "front": "buildings/stage_2/bld_2_1/front.jpg",
+        "right": "buildings/stage_2/bld_2_1/right.jpg",
+        "satellite_hint": "buildings/stage_2/bld_2_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아의 남쪽에 있어요. 땅이 남쪽 바다를 향해 뾰족하게 뻗어 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_2/bld_2_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 뉴델리예요. 이곳은 여름에 덥고, 비가 많이 오는 시기가 있어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ypwvZafR9EHGbeK0JPItLg&heading=341.38&pitch=10.0&fov=90.0",
+          "pano": "ypwvZafR9EHGbeK0JPItLg",
+          "capture_date": "2013년 12월",
+          "heading": 341.38,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ypwvZafR9EHGbeK0JPItLg&heading=1.38&pitch=10.0&fov=90.0",
+          "pano": "ypwvZafR9EHGbeK0JPItLg",
+          "capture_date": "2013년 12월",
+          "heading": 1.38,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ypwvZafR9EHGbeK0JPItLg&heading=21.38&pitch=10.0&fov=90.0",
+          "pano": "ypwvZafR9EHGbeK0JPItLg",
+          "capture_date": "2013년 12월",
+          "heading": 21.38,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@27.1715,81.4698344,7503348m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_2_2",
+      "category": "건물",
+      "stage": 2,
+      "country": "이탈리아",
+      "aliases": [
+        "이탈리아",
+        "Italy"
+      ],
+      "scene_title": "수많은 반원 아치가 겹겹이 쌓인 거대한 고대 원형 경기장",
+      "images": {
+        "left": "buildings/stage_2/bld_2_2/left.jpg",
+        "front": "buildings/stage_2/bld_2_2/front.jpg",
+        "right": "buildings/stage_2/bld_2_2/right.jpg",
+        "satellite_hint": "buildings/stage_2/bld_2_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 남쪽에 있어요. 바다로 뻗은 땅이 장화처럼 생겼어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_2/bld_2_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 로마예요. 이곳은 여름에 덥고 건조하며, 겨울에는 비교적 따뜻해요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=8Dab6VcCCLEnNqoROAOSAQ&heading=105.0&pitch=10.0&fov=90.0",
+          "pano": "8Dab6VcCCLEnNqoROAOSAQ",
+          "capture_date": "2018년 8월",
+          "heading": 105.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=8Dab6VcCCLEnNqoROAOSAQ&heading=125.0&pitch=10.0&fov=90.0",
+          "pano": "8Dab6VcCCLEnNqoROAOSAQ",
+          "capture_date": "2018년 8월",
+          "heading": 125.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=8Dab6VcCCLEnNqoROAOSAQ&heading=145.0&pitch=10.0&fov=90.0",
+          "pano": "8Dab6VcCCLEnNqoROAOSAQ",
+          "capture_date": "2018년 8월",
+          "heading": 145.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@41.8915,14.2044672,3139219m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_2_3",
+      "category": "건물",
+      "stage": 2,
+      "country": "호주",
+      "aliases": [
+        "호주",
+        "오스트레일리아",
+        "Australia"
+      ],
+      "scene_title": "바다 위에 돛단배의 돛을 펼쳐 놓은 듯한 하얀 지붕의 공연장",
+      "images": {
+        "left": "buildings/stage_2/bld_2_3/left.jpg",
+        "front": "buildings/stage_2/bld_2_3/front.jpg",
+        "right": "buildings/stage_2/bld_2_3/right.jpg",
+        "satellite_hint": "buildings/stage_2/bld_2_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "남반구에 있어요. 나라가 차지하는 커다란 땅 주위로 바다가 둘러싸고 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_2/bld_2_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 캔버라예요. 이 나라는 남반구에 있어 우리나라와 계절이 반대예요. 사진 속 도시는 바닷가에 있어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3zKWY--5It1Hc614DrTM1g&heading=25.0&pitch=8.0&fov=60.0",
+          "pano": "3zKWY--5It1Hc614DrTM1g",
+          "capture_date": "2024년 9월",
+          "heading": 25.0,
+          "pitch": 8.0,
+          "fov": 60.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3zKWY--5It1Hc614DrTM1g&heading=40.0&pitch=8.0&fov=60.0",
+          "pano": "3zKWY--5It1Hc614DrTM1g",
+          "capture_date": "2024년 9월",
+          "heading": 40.0,
+          "pitch": 8.0,
+          "fov": 60.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3zKWY--5It1Hc614DrTM1g&heading=55.0&pitch=8.0&fov=60.0",
+          "pano": "3zKWY--5It1Hc614DrTM1g",
+          "capture_date": "2024년 9월",
+          "heading": 55.0,
+          "pitch": 8.0,
+          "fov": 60.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@-28,134,7446873m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA, 지도 데이터 ©2026 Google",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_3_1",
+      "category": "건물",
+      "stage": 3,
+      "country": "스페인",
+      "aliases": [
+        "스페인",
+        "Spain"
+      ],
+      "scene_title": "옥수수 모양의 높은 첨탑과 독특한 곡선으로 지어진 성당",
+      "images": {
+        "left": "buildings/stage_3/bld_3_1/left.jpg",
+        "front": "buildings/stage_3/bld_3_1/front.jpg",
+        "right": "buildings/stage_3/bld_3_1/right.jpg",
+        "satellite_hint": "buildings/stage_3/bld_3_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 남서쪽에 있어요. 남쪽에는 지중해가 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_3/bld_3_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 마드리드예요. 사진 속 도시는 바닷가에 있어요. 여름에는 햇볕이 강하고 비가 적어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0Yr31K06qEll23BoBWkZyw&heading=32.0&pitch=15.0&fov=90.0",
+          "pano": "0Yr31K06qEll23BoBWkZyw",
+          "capture_date": "2019년 3월",
+          "heading": 32.0,
+          "pitch": 15.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0Yr31K06qEll23BoBWkZyw&heading=40.0&pitch=15.0&fov=90.0",
+          "pano": "0Yr31K06qEll23BoBWkZyw",
+          "capture_date": "2019년 3월",
+          "heading": 40.0,
+          "pitch": 15.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0Yr31K06qEll23BoBWkZyw&heading=48.0&pitch=15.0&fov=90.0",
+          "pano": "0Yr31K06qEll23BoBWkZyw",
+          "capture_date": "2019년 3월",
+          "heading": 48.0,
+          "pitch": 15.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@41.4044,3.8894672,3163044m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_3_2",
+      "category": "건물",
+      "stage": 3,
+      "country": "말레이시아",
+      "aliases": [
+        "말레이시아",
+        "Malaysia"
+      ],
+      "scene_title": "공중 다리로 연결된 두 개의 똑같은 은빛 초고층 쌍둥이 빌딩",
+      "images": {
+        "left": "buildings/stage_3/bld_3_2/left.jpg",
+        "front": "buildings/stage_3/bld_3_2/front.jpg",
+        "right": "buildings/stage_3/bld_3_2/right.jpg",
+        "satellite_hint": "buildings/stage_3/bld_3_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아의 동남쪽에 있어요. 지구 가운데를 가로지르는 적도와 가까워요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_3/bld_3_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 쿠알라룸푸르예요. 이곳은 적도 가까이에 있어 일 년 내내 덥고 소나기가 자주 내려요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3uGgEkB0IxV1NIOVjuoF9Q&heading=152.0&pitch=19.0&fov=90.0",
+          "pano": "3uGgEkB0IxV1NIOVjuoF9Q",
+          "capture_date": "2024년 5월",
+          "heading": 152.0,
+          "pitch": 19.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3uGgEkB0IxV1NIOVjuoF9Q&heading=160.0&pitch=19.0&fov=90.0",
+          "pano": "3uGgEkB0IxV1NIOVjuoF9Q",
+          "capture_date": "2024년 5월",
+          "heading": 160.0,
+          "pitch": 19.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3uGgEkB0IxV1NIOVjuoF9Q&heading=168.0&pitch=19.0&fov=90.0",
+          "pano": "3uGgEkB0IxV1NIOVjuoF9Q",
+          "capture_date": "2024년 5월",
+          "heading": 168.0,
+          "pitch": 19.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@3.1592,103.4269672,4210644m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "bld_3_3",
+      "category": "건물",
+      "stage": 3,
+      "country": "독일",
+      "aliases": [
+        "독일",
+        "Germany"
+      ],
+      "scene_title": "물결 모양 유리 지붕이 붉은 벽돌 건물 위에 얹힌 강변 공연장",
+      "images": {
+        "left": "buildings/stage_3/bld_3_3/left.jpg",
+        "front": "buildings/stage_3/bld_3_3/front.jpg",
+        "right": "buildings/stage_3/bld_3_3/right.jpg",
+        "satellite_hint": "buildings/stage_3/bld_3_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 가운데쯤 있어요. 북쪽으로 가면 바다와 만나요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "buildings/stage_3/bld_3_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 베를린이에요. 사진 속 지역은 바다의 영향을 받아 여름이 비교적 선선하고, 여러 계절에 비가 내려요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=MFjGiFz1g4PS36CvQM8v-g&heading=115.0&pitch=15.0&fov=90.0",
+          "pano": "MFjGiFz1g4PS36CvQM8v-g",
+          "capture_date": "2022년 11월",
+          "heading": 115.0,
+          "pitch": 15.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=MFjGiFz1g4PS36CvQM8v-g&heading=125.0&pitch=15.0&fov=90.0",
+          "pano": "MFjGiFz1g4PS36CvQM8v-g",
+          "capture_date": "2022년 11월",
+          "heading": 125.0,
+          "pitch": 15.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=MFjGiFz1g4PS36CvQM8v-g&heading=135.0&pitch=15.0&fov=90.0",
+          "pano": "MFjGiFz1g4PS36CvQM8v-g",
+          "capture_date": "2022년 11월",
+          "heading": 135.0,
+          "pitch": 15.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@47.5553,12.4633672,2845997m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      },
+      "bank_difference": {
+        "original_scene_title": "울창한 숲속 바위산 위에 하얀 벽과 파란 뾰족 탑을 가진 중세 성",
+        "scene_title_proposal": "물결 모양 유리 지붕이 붉은 벽돌 건물 위에 얹힌 강변 공연장",
+        "note": "사용자가 승인한 공연장 교체를 유지. GitHub bank의 성과는 다른 건물이므로 bank 동기화 전까지 불일치 표시."
+      }
+    },
+    {
+      "id": "trf_1_1",
+      "category": "교통시설",
+      "stage": 1,
+      "country": "대한민국",
+      "aliases": [
+        "대한민국",
+        "한국",
+        "남한",
+        "Korea",
+        "South Korea"
+      ],
+      "scene_title": "고속열차와 지하철, 시내버스가 모이는 도심의 거대한 중앙 기차역 광장",
+      "images": {
+        "left": "transport/stage_1/trf_1_1/left.jpg",
+        "front": "transport/stage_1/trf_1_1/front.jpg",
+        "right": "transport/stage_1/trf_1_1/right.jpg",
+        "satellite_hint": "transport/stage_1/trf_1_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아의 동쪽에 있어요. 땅의 세 면이 바다와 맞닿아 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_1/trf_1_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 서울이에요. 사진 속 도시는 여름에 덥고 비가 많이 오며, 겨울에는 추워요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ReF1OKfOv7pvJdXLYHMnKQ&heading=227.0&pitch=0.0&fov=80.0",
+          "pano": "ReF1OKfOv7pvJdXLYHMnKQ",
+          "capture_date": "2018년 6월",
+          "heading": 227.0,
+          "pitch": 0.0,
+          "fov": 80.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ReF1OKfOv7pvJdXLYHMnKQ&heading=235.0&pitch=0.0&fov=80.0",
+          "pano": "ReF1OKfOv7pvJdXLYHMnKQ",
+          "capture_date": "2018년 6월",
+          "heading": 235.0,
+          "pitch": 0.0,
+          "fov": 80.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ReF1OKfOv7pvJdXLYHMnKQ&heading=243.0&pitch=0.0&fov=80.0",
+          "pano": "ReF1OKfOv7pvJdXLYHMnKQ",
+          "capture_date": "2018년 6월",
+          "heading": 243.0,
+          "pitch": 0.0,
+          "fov": 80.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=37.5749%2C126.9768&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      },
+      "bank_difference": {
+        "original_scene_title": "고속열차와 지하철, 시내버스가 모이는 도심의 거대한 중앙 기차역 광장",
+        "scene_title_proposal": "커다란 기차역 건물 앞에 시내버스와 한글 표지판, 정류장이 모인 넓은 도로",
+        "note": "서울역 주변은 맞지만 고속열차와 지하철 차량은 화면에 없음."
+      }
+    },
+    {
+      "id": "trf_1_2",
+      "category": "교통시설",
+      "stage": 1,
+      "country": "영국",
+      "aliases": [
+        "영국",
+        "United Kingdom",
+        "UK"
+      ],
+      "scene_title": "빨간색 2층 버스가 도로를 달리고 커다란 시계탑이 보이는 강변 다리",
+      "images": {
+        "left": "transport/stage_1/trf_1_2/left.jpg",
+        "front": "transport/stage_1/trf_1_2/front.jpg",
+        "right": "transport/stage_1/trf_1_2/right.jpg",
+        "satellite_hint": "transport/stage_1/trf_1_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 북서쪽 바다에 있는 섬나라예요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_1/trf_1_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 런던이에요. 이곳은 비가 여러 계절에 내리고, 안개가 끼는 날도 있어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zaXBuRqWQwEdD46pWMh63w&heading=262.0&pitch=9.0&fov=80.0",
+          "pano": "zaXBuRqWQwEdD46pWMh63w",
+          "capture_date": "2012년 6월",
+          "heading": 262.0,
+          "pitch": 9.0,
+          "fov": 80.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zaXBuRqWQwEdD46pWMh63w&heading=278.0&pitch=9.0&fov=80.0",
+          "pano": "zaXBuRqWQwEdD46pWMh63w",
+          "capture_date": "2012년 6월",
+          "heading": 278.0,
+          "pitch": 9.0,
+          "fov": 80.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zaXBuRqWQwEdD46pWMh63w&heading=270.0&pitch=9.0&fov=80.0",
+          "pano": "zaXBuRqWQwEdD46pWMh63w",
+          "capture_date": "2012년 6월",
+          "heading": 270.0,
+          "pitch": 9.0,
+          "fov": 80.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@51.5009,1.5918672,2625125m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "trf_1_3",
+      "category": "교통시설",
+      "stage": 1,
+      "country": "일본",
+      "aliases": [
+        "일본",
+        "Japan"
+      ],
+      "scene_title": "수많은 사람들이 한꺼번에 건너는 거대한 대각선 횡단보도와 전철역",
+      "images": {
+        "left": "transport/stage_1/trf_1_3/left.jpg",
+        "front": "transport/stage_1/trf_1_3/front.jpg",
+        "right": "transport/stage_1/trf_1_3/right.jpg",
+        "satellite_hint": "transport/stage_1/trf_1_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아 동쪽 바다에 있어요. 여러 섬이 길게 줄지어 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_1/trf_1_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 도쿄예요. 이 나라는 여러 섬으로 이루어져 있어요. 여름에는 비가 많이 내리는 시기가 있어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=U1dw6m6lIr5GNwqWxljLng&heading=117.0&pitch=0.0&fov=90.0",
+          "pano": "U1dw6m6lIr5GNwqWxljLng",
+          "capture_date": "2023년 9월",
+          "heading": 117.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=U1dw6m6lIr5GNwqWxljLng&heading=133.0&pitch=0.0&fov=90.0",
+          "pano": "U1dw6m6lIr5GNwqWxljLng",
+          "capture_date": "2023년 9월",
+          "heading": 133.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=U1dw6m6lIr5GNwqWxljLng&heading=125.0&pitch=0.0&fov=90.0",
+          "pano": "U1dw6m6lIr5GNwqWxljLng",
+          "capture_date": "2023년 9월",
+          "heading": 125.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=35.6595,139.7004&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      },
+      "bank_difference": {
+        "original_scene_title": "수많은 사람들이 한꺼번에 건너는 거대한 대각선 횡단보도와 전철역",
+        "scene_title_proposal": "역 표시가 있는 철도 고가 옆에 대각선 횡단보도와 많은 보행자가 모인 거리",
+        "note": "교통시설은 맞지만 촬영 순간 보행자들은 건너는 중이 아니라 신호를 기다림. 작은 POI 아이콘은 남으나 정답 나라명 UI는 없음."
+      }
+    },
+    {
+      "id": "trf_2_1",
+      "category": "교통시설",
+      "stage": 2,
+      "country": "이탈리아",
+      "aliases": [
+        "이탈리아",
+        "Italy"
+      ],
+      "scene_title": "자동차 도로 대신 물길(운하) 위를 배와 수상버스가 다니는 도시",
+      "images": {
+        "left": "transport/stage_2/trf_2_1/left.jpg",
+        "front": "transport/stage_2/trf_2_1/front.jpg",
+        "right": "transport/stage_2/trf_2_1/right.jpg",
+        "satellite_hint": "transport/stage_2/trf_2_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 남쪽에 있어요. 바다로 뻗은 땅이 장화처럼 생겼어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_2/trf_2_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 로마예요. 사진 속 도시는 바닷물이 드나드는 얕은 바다 위에 만들어졌어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=VNXNja7JUE1cwoTsW-kJng&heading=40.0&pitch=0.0&fov=90.0",
+          "pano": "VNXNja7JUE1cwoTsW-kJng",
+          "capture_date": "2013년 8월",
+          "heading": 40.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=VNXNja7JUE1cwoTsW-kJng&heading=60.0&pitch=0.0&fov=90.0",
+          "pano": "VNXNja7JUE1cwoTsW-kJng",
+          "capture_date": "2013년 8월",
+          "heading": 60.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=VNXNja7JUE1cwoTsW-kJng&heading=80.0&pitch=0.0&fov=90.0",
+          "pano": "VNXNja7JUE1cwoTsW-kJng",
+          "capture_date": "2013년 8월",
+          "heading": 80.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@41.8915,14.2044672,3139219m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "trf_2_2",
+      "category": "교통시설",
+      "stage": 2,
+      "country": "네덜란드",
+      "aliases": [
+        "네덜란드",
+        "Netherlands"
+      ],
+      "scene_title": "중앙역 앞 운하 다리 위로 수많은 자전거가 나란히 달리는 전용 도로",
+      "images": {
+        "left": "transport/stage_2/trf_2_2/left.jpg",
+        "front": "transport/stage_2/trf_2_2/front.jpg",
+        "right": "transport/stage_2/trf_2_2/right.jpg",
+        "satellite_hint": "transport/stage_2/trf_2_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 서쪽에 있어요. 북해라는 바다와 맞닿아 있고 낮고 평평한 땅이 많아요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_2/trf_2_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 암스테르담이에요. 사진 속 지역은 땅이 평평하고 바다와 가까워 바람이 불어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0gmwuBbxOPNOFMQ7OoCY0g&heading=287.0&pitch=0.0&fov=90.0",
+          "pano": "0gmwuBbxOPNOFMQ7OoCY0g",
+          "capture_date": "2022년 7월",
+          "heading": 287.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0gmwuBbxOPNOFMQ7OoCY0g&heading=295.0&pitch=0.0&fov=90.0",
+          "pano": "0gmwuBbxOPNOFMQ7OoCY0g",
+          "capture_date": "2022년 7월",
+          "heading": 295.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0gmwuBbxOPNOFMQ7OoCY0g&heading=303.0&pitch=0.0&fov=90.0",
+          "pano": "0gmwuBbxOPNOFMQ7OoCY0g",
+          "capture_date": "2022년 7월",
+          "heading": 303.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=52.3782,4.9005&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      },
+      "bank_difference": {
+        "original_scene_title": "중앙역 앞 운하 다리 위로 수많은 자전거가 나란히 달리는 전용 도로",
+        "scene_title_proposal": "중앙역 앞 운하 다리의 붉은 자전거도로를 사람이 자전거를 타고 지나가는 풍경",
+        "note": "실제 자전거 통행으로 교체했지만 가까운 이용자는 한 명. 수많은 자전거가 나란히 달린다는 문구와 차이."
+      }
+    },
+    {
+      "id": "trf_2_3",
+      "category": "교통시설",
+      "stage": 2,
+      "country": "미국",
+      "aliases": [
+        "미국",
+        "미합중국",
+        "USA",
+        "United States"
+      ],
+      "scene_title": "넓은 바다 해협을 가로지르는 주황빛의 거대한 현수교 다리",
+      "images": {
+        "left": "transport/stage_2/trf_2_3/left.jpg",
+        "front": "transport/stage_2/trf_2_3/front.jpg",
+        "right": "transport/stage_2/trf_2_3/right.jpg",
+        "satellite_hint": "transport/stage_2/trf_2_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "북아메리카에 있는 큰 나라예요. 서쪽은 태평양, 동쪽은 대서양과 만나요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_2/trf_2_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 워싱턴 D.C.예요. 사진 속 바닷가 도시는 여름에도 선선하고, 안개가 자주 껴요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DcrZuK4W0FFn4Iui2XQ0Dw&heading=320.0&pitch=10.0&fov=90.0",
+          "pano": "DcrZuK4W0FFn4Iui2XQ0Dw",
+          "capture_date": "2013년 11월",
+          "heading": 320.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DcrZuK4W0FFn4Iui2XQ0Dw&heading=335.0&pitch=10.0&fov=90.0",
+          "pano": "DcrZuK4W0FFn4Iui2XQ0Dw",
+          "capture_date": "2013년 11월",
+          "heading": 335.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DcrZuK4W0FFn4Iui2XQ0Dw&heading=350.0&pitch=10.0&fov=90.0",
+          "pano": "DcrZuK4W0FFn4Iui2XQ0Dw",
+          "capture_date": "2013년 11월",
+          "heading": 350.0,
+          "pitch": 10.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=37.8087,-122.475&zoom=4&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "trf_3_1",
+      "category": "교통시설",
+      "stage": 3,
+      "country": "스위스",
+      "aliases": [
+        "스위스",
+        "Switzerland"
+      ],
+      "scene_title": "높은 알프스 산악 계곡을 따라 올라가는 빨간 산악 기차역",
+      "images": {
+        "left": "transport/stage_3/trf_3_1/left.jpg",
+        "front": "transport/stage_3/trf_3_1/front.jpg",
+        "right": "transport/stage_3/trf_3_1/right.jpg",
+        "satellite_hint": "transport/stage_3/trf_3_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 가운데쯤 있어요. 높은 알프스산맥이 지나가고 바다와 맞닿지 않아요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_3/trf_3_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 베른이에요. 사진 속 지역은 높은 산에 있어요. 겨울에는 눈이 많이 내려요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=20nkBlenibGlgyv13ebajQ&heading=317.0&pitch=8.0&fov=90.0",
+          "pano": "20nkBlenibGlgyv13ebajQ",
+          "capture_date": "2014년 4월",
+          "heading": 317.0,
+          "pitch": 8.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=20nkBlenibGlgyv13ebajQ&heading=325.0&pitch=8.0&fov=90.0",
+          "pano": "20nkBlenibGlgyv13ebajQ",
+          "capture_date": "2014년 4월",
+          "heading": 325.0,
+          "pitch": 8.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=20nkBlenibGlgyv13ebajQ&heading=333.0&pitch=8.0&fov=90.0",
+          "pano": "20nkBlenibGlgyv13ebajQ",
+          "capture_date": "2014년 4월",
+          "heading": 333.0,
+          "pitch": 8.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=46.5935,7.9091&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "trf_3_2",
+      "category": "교통시설",
+      "stage": 3,
+      "country": "포르투갈",
+      "aliases": [
+        "포르투갈",
+        "Portugal"
+      ],
+      "scene_title": "언덕배기 좁은 돌길 위를 달리는 노란색 옛날 노면 전차(트램)",
+      "images": {
+        "left": "transport/stage_3/trf_3_2/left.jpg",
+        "front": "transport/stage_3/trf_3_2/front.jpg",
+        "right": "transport/stage_3/trf_3_2/right.jpg",
+        "satellite_hint": "transport/stage_3/trf_3_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 남서쪽 끝에 있어요. 서쪽에는 대서양이 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_3/trf_3_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 리스본이에요. 사진 속 도시는 대서양과 가까워요. 여름에는 햇볕이 많고 비가 적어요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=PIycZVXqQY2JfnSoz1z7tA&heading=234.0&pitch=0.0&fov=75.0",
+          "pano": "PIycZVXqQY2JfnSoz1z7tA",
+          "capture_date": "2024년 8월",
+          "heading": 234.0,
+          "pitch": 0.0,
+          "fov": 75.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=PIycZVXqQY2JfnSoz1z7tA&heading=242.0&pitch=0.0&fov=75.0",
+          "pano": "PIycZVXqQY2JfnSoz1z7tA",
+          "capture_date": "2024년 8월",
+          "heading": 242.0,
+          "pitch": 0.0,
+          "fov": 75.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=PIycZVXqQY2JfnSoz1z7tA&heading=250.0&pitch=0.0&fov=75.0",
+          "pano": "PIycZVXqQY2JfnSoz1z7tA",
+          "capture_date": "2024년 8월",
+          "heading": 250.0,
+          "pitch": 0.0,
+          "fov": 75.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=38.7117,-9.1365&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "trf_3_3",
+      "category": "교통시설",
+      "stage": 3,
+      "country": "싱가포르",
+      "aliases": [
+        "싱가포르",
+        "Singapore"
+      ],
+      "scene_title": "거대한 실내 숲과 폭포가 함께 꾸며진 세계적인 국제공항",
+      "images": {
+        "left": "transport/stage_3/trf_3_3/left.jpg",
+        "front": "transport/stage_3/trf_3_3/front.jpg",
+        "right": "transport/stage_3/trf_3_3/right.jpg",
+        "satellite_hint": "transport/stage_3/trf_3_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아의 동남쪽에 있는 작은 섬나라예요. 적도 가까이 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "transport/stage_3/trf_3_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도와 나라 이름이 같고, 도시 하나가 나라를 이루고 있어요. 일 년 내내 덥고 비가 많이 와요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ybsCCT5F0i633zFS-lffPQ&heading=102.0&pitch=2.0&fov=90.0",
+          "pano": "ybsCCT5F0i633zFS-lffPQ",
+          "capture_date": "2019년 7월",
+          "heading": 102.0,
+          "pitch": 2.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ybsCCT5F0i633zFS-lffPQ&heading=110.0&pitch=2.0&fov=90.0",
+          "pano": "ybsCCT5F0i633zFS-lffPQ",
+          "capture_date": "2019년 7월",
+          "heading": 110.0,
+          "pitch": 2.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ybsCCT5F0i633zFS-lffPQ&heading=118.0&pitch=2.0&fov=90.0",
+          "pano": "ybsCCT5F0i633zFS-lffPQ",
+          "capture_date": "2019년 7월",
+          "heading": 118.0,
+          "pitch": 2.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=1.3602,103.9896&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "nat_1_1",
+      "category": "자연",
+      "stage": 1,
+      "country": "대한민국",
+      "aliases": [
+        "대한민국",
+        "한국",
+        "남한",
+        "Korea",
+        "South Korea"
+      ],
+      "scene_title": "푸른 바다 옆 검은 현무암 돌담과 분화구 언덕이 펼쳐진 화산섬",
+      "images": {
+        "left": "nature/stage_1/nat_1_1/left.jpg",
+        "front": "nature/stage_1/nat_1_1/front.jpg",
+        "right": "nature/stage_1/nat_1_1/right.jpg",
+        "satellite_hint": "nature/stage_1/nat_1_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아의 동쪽에 있어요. 땅의 세 면이 바다와 맞닿아 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_1/nat_1_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 서울이에요. 사진 속 섬은 바다로 둘러싸여 있고 바람이 강하게 부는 날이 많아요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A1NU6BqKfU6rgOaus8zD5g&heading=92.0&pitch=8.0&fov=90.0",
+          "pano": "A1NU6BqKfU6rgOaus8zD5g",
+          "capture_date": "2014년 5월",
+          "heading": 92.0,
+          "pitch": 8.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A1NU6BqKfU6rgOaus8zD5g&heading=100.0&pitch=8.0&fov=90.0",
+          "pano": "A1NU6BqKfU6rgOaus8zD5g",
+          "capture_date": "2014년 5월",
+          "heading": 100.0,
+          "pitch": 8.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A1NU6BqKfU6rgOaus8zD5g&heading=108.0&pitch=8.0&fov=90.0",
+          "pano": "A1NU6BqKfU6rgOaus8zD5g",
+          "capture_date": "2014년 5월",
+          "heading": 108.0,
+          "pitch": 8.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=37.5749%2C126.9768&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      },
+      "bank_difference": {
+        "original_scene_title": "푸른 바다 옆 검은 현무암 돌담과 분화구 언덕이 펼쳐진 화산섬",
+        "scene_title_proposal": "바다 옆으로 초록빛 화산 언덕과 가파른 절벽이 보이는 섬의 해안 산책로",
+        "note": "해안 촬영으로 교체했지만 현무암 돌담과 분화구 내부는 안 보임. 흐린 날의 실제 조명을 유지하며 절벽을 현무암으로 단정하지 않음."
+      }
+    },
+    {
+      "id": "nat_1_2",
+      "category": "자연",
+      "stage": 1,
+      "country": "일본",
+      "aliases": [
+        "일본",
+        "Japan"
+      ],
+      "scene_title": "호수 너머로 하얀 눈이 쌓인 원뿔 모양의 높은 화산이 보이는 풍경",
+      "images": {
+        "left": "nature/stage_1/nat_1_2/left.jpg",
+        "front": "nature/stage_1/nat_1_2/front.jpg",
+        "right": "nature/stage_1/nat_1_2/right.jpg",
+        "satellite_hint": "nature/stage_1/nat_1_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "아시아 동쪽 바다에 있어요. 여러 섬이 길게 줄지어 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_1/nat_1_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 도쿄예요. 이 나라는 여러 섬으로 이루어져 있어요. 화산과 온천이 많아요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=aE-4gaRbHGO_Qb-BFHjC_A&heading=176.0&pitch=10.0&fov=70.0",
+          "pano": "aE-4gaRbHGO_Qb-BFHjC_A",
+          "capture_date": "2017년 12월",
+          "heading": 176.0,
+          "pitch": 10.0,
+          "fov": 70.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=aE-4gaRbHGO_Qb-BFHjC_A&heading=191.0&pitch=10.0&fov=70.0",
+          "pano": "aE-4gaRbHGO_Qb-BFHjC_A",
+          "capture_date": "2017년 12월",
+          "heading": 191.0,
+          "pitch": 10.0,
+          "fov": 70.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=aE-4gaRbHGO_Qb-BFHjC_A&heading=206.0&pitch=10.0&fov=70.0",
+          "pano": "aE-4gaRbHGO_Qb-BFHjC_A",
+          "capture_date": "2017년 12월",
+          "heading": 206.0,
+          "pitch": 10.0,
+          "fov": 70.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=35.6595,139.7004&zoom=5&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "nat_1_3",
+      "category": "자연",
+      "stage": 1,
+      "country": "캐나다",
+      "aliases": [
+        "캐나다",
+        "Canada"
+      ],
+      "scene_title": "높은 바위산과 침엽수림 사이 에메랄드빛 빙하 호수가 빛나는 풍경",
+      "images": {
+        "left": "nature/stage_1/nat_1_3/left.jpg",
+        "front": "nature/stage_1/nat_1_3/front.jpg",
+        "right": "nature/stage_1/nat_1_3/right.jpg",
+        "satellite_hint": "nature/stage_1/nat_1_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "북아메리카의 북쪽에 있는 큰 나라예요. 호수와 넓은 숲이 많아요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_1/nat_1_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 오타와예요. 사진 속 산악 지역은 겨울에 매우 춥고 눈이 많이 내려요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qRAfbo6fSKA61AbIiV4R2A&heading=210.0&pitch=5.0&fov=90.0",
+          "pano": "qRAfbo6fSKA61AbIiV4R2A",
+          "capture_date": "2016년 9월",
+          "heading": 210.0,
+          "pitch": 5.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qRAfbo6fSKA61AbIiV4R2A&heading=230.0&pitch=5.0&fov=90.0",
+          "pano": "qRAfbo6fSKA61AbIiV4R2A",
+          "capture_date": "2016년 9월",
+          "heading": 230.0,
+          "pitch": 5.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qRAfbo6fSKA61AbIiV4R2A&heading=250.0&pitch=5.0&fov=90.0",
+          "pano": "qRAfbo6fSKA61AbIiV4R2A",
+          "capture_date": "2016년 9월",
+          "heading": 250.0,
+          "pitch": 5.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@51.4254,-116.1773,5258943m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "nat_2_1",
+      "category": "자연",
+      "stage": 2,
+      "country": "브라질",
+      "aliases": [
+        "브라질",
+        "Brazil"
+      ],
+      "scene_title": "울창한 열대 숲 사이로 어마어마한 물줄기가 쏟아지는 거대한 폭포",
+      "images": {
+        "left": "nature/stage_2/nat_2_1/left.jpg",
+        "front": "nature/stage_2/nat_2_1/front.jpg",
+        "right": "nature/stage_2/nat_2_1/right.jpg",
+        "satellite_hint": "nature/stage_2/nat_2_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "남아메리카의 동쪽에 있는 큰 나라예요. 동쪽에는 대서양이 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_2/nat_2_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 브라질리아예요. 사진 속 폭포 주변에는 비가 많이 내려 무성한 숲이 자라요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OuNqKjW0lmXNfpEjs8u9JA&heading=180.35&pitch=-5.0&fov=90.0",
+          "pano": "OuNqKjW0lmXNfpEjs8u9JA",
+          "capture_date": "2013년 9월",
+          "heading": 180.35,
+          "pitch": -5.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OuNqKjW0lmXNfpEjs8u9JA&heading=200.35&pitch=-5.0&fov=90.0",
+          "pano": "OuNqKjW0lmXNfpEjs8u9JA",
+          "capture_date": "2013년 9월",
+          "heading": 200.35,
+          "pitch": -5.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OuNqKjW0lmXNfpEjs8u9JA&heading=220.35&pitch=-5.0&fov=90.0",
+          "pano": "OuNqKjW0lmXNfpEjs8u9JA",
+          "capture_date": "2013년 9월",
+          "heading": 220.35,
+          "pitch": -5.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@-25.6953,-51.0089656,7600078m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "nat_2_2",
+      "category": "자연",
+      "stage": 2,
+      "country": "미국",
+      "aliases": [
+        "미국",
+        "미합중국",
+        "USA",
+        "United States"
+      ],
+      "scene_title": "강물이 오랜 세월 깎아 만든 붉은 바위 층의 거대한 대협곡",
+      "images": {
+        "left": "nature/stage_2/nat_2_2/left.jpg",
+        "front": "nature/stage_2/nat_2_2/front.jpg",
+        "right": "nature/stage_2/nat_2_2/right.jpg",
+        "satellite_hint": "nature/stage_2/nat_2_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "북아메리카에 있는 큰 나라예요. 서쪽은 태평양, 동쪽은 대서양과 만나요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_2/nat_2_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 워싱턴 D.C.예요. 사진 속 지역은 비가 적고 건조해요. 낮과 밤의 기온 차이도 커요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QA8lTVP30K21DyUQ3QcMvQ&heading=15.75&pitch=0.0&fov=90.0",
+          "pano": "QA8lTVP30K21DyUQ3QcMvQ",
+          "capture_date": "2012년 10월",
+          "heading": 15.75,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QA8lTVP30K21DyUQ3QcMvQ&heading=35.75&pitch=0.0&fov=90.0",
+          "pano": "QA8lTVP30K21DyUQ3QcMvQ",
+          "capture_date": "2012년 10월",
+          "heading": 35.75,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QA8lTVP30K21DyUQ3QcMvQ&heading=55.75&pitch=0.0&fov=90.0",
+          "pano": "QA8lTVP30K21DyUQ3QcMvQ",
+          "capture_date": "2012년 10월",
+          "heading": 55.75,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=map&center=37.8087,-122.475&zoom=4&basemap=satellite",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": false
+        }
+      }
+    },
+    {
+      "id": "nat_2_3",
+      "category": "자연",
+      "stage": 2,
+      "country": "그리스",
+      "aliases": [
+        "그리스",
+        "Greece"
+      ],
+      "scene_title": "새파란 바다 위 절벽을 따라 하얀 집들이 이어진 화산섬 해안",
+      "images": {
+        "left": "nature/stage_2/nat_2_3/left.jpg",
+        "front": "nature/stage_2/nat_2_3/front.jpg",
+        "right": "nature/stage_2/nat_2_3/right.jpg",
+        "satellite_hint": "nature/stage_2/nat_2_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 남동쪽에 있어요. 지중해에 많은 섬이 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_2/nat_2_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 아테네예요. 사진 속 섬은 여름에 비가 적고 햇볕이 강해요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BMAU-QJ-FgUnIyQjMNQyZw&heading=235.0&pitch=0.0&fov=75.0",
+          "pano": "BMAU-QJ-FgUnIyQjMNQyZw",
+          "capture_date": "2011년 12월",
+          "heading": 235.0,
+          "pitch": 0.0,
+          "fov": 75.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BMAU-QJ-FgUnIyQjMNQyZw&heading=245.0&pitch=0.0&fov=75.0",
+          "pano": "BMAU-QJ-FgUnIyQjMNQyZw",
+          "capture_date": "2011년 12월",
+          "heading": 245.0,
+          "pitch": 0.0,
+          "fov": 75.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BMAU-QJ-FgUnIyQjMNQyZw&heading=255.0&pitch=0.0&fov=75.0",
+          "pano": "BMAU-QJ-FgUnIyQjMNQyZw",
+          "capture_date": "2011년 12월",
+          "heading": 255.0,
+          "pitch": 0.0,
+          "fov": 75.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@36.4618,27.0891672,3391578m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "nat_3_1",
+      "category": "자연",
+      "stage": 3,
+      "country": "아이슬란드",
+      "aliases": [
+        "아이슬란드",
+        "Iceland"
+      ],
+      "scene_title": "검은 현무암 땅과 빙하 사이로 뜨거운 온천 증기가 피어오르는 들판",
+      "images": {
+        "left": "nature/stage_3/nat_3_1/left.jpg",
+        "front": "nature/stage_3/nat_3_1/front.jpg",
+        "right": "nature/stage_3/nat_3_1/right.jpg",
+        "satellite_hint": "nature/stage_3/nat_3_1/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 북서쪽, 대서양에 있는 섬나라예요. 화산이 많아요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_3/nat_3_1/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 레이캬비크예요. 이 섬나라는 북쪽에 있어 서늘해요. 화산의 열로 뜨거워진 온천이 많아요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QajXOl2yBWIIqfYQBZIbwA&heading=30.0&pitch=-10.0&fov=65.0",
+          "pano": "QajXOl2yBWIIqfYQBZIbwA",
+          "capture_date": "2013년 8월",
+          "heading": 30.0,
+          "pitch": -10.0,
+          "fov": 65.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QajXOl2yBWIIqfYQBZIbwA&heading=40.0&pitch=-10.0&fov=65.0",
+          "pano": "QajXOl2yBWIIqfYQBZIbwA",
+          "capture_date": "2013년 8월",
+          "heading": 40.0,
+          "pitch": -10.0,
+          "fov": 65.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QajXOl2yBWIIqfYQBZIbwA&heading=50.0&pitch=-10.0&fov=65.0",
+          "pano": "QajXOl2yBWIIqfYQBZIbwA",
+          "capture_date": "2013년 8월",
+          "heading": 50.0,
+          "pitch": -10.0,
+          "fov": 65.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@64.3271,-18.4060328,1826966m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      },
+      "bank_difference": {
+        "original_scene_title": "검은 현무암 땅과 빙하 사이로 뜨거운 온천 증기가 피어오르는 들판",
+        "scene_title_proposal": "지열로 데워진 물웅덩이에서 하얀 증기가 피어오르는 들판",
+        "note": "빙하와 검은 현무암 땅은 사진에 없음. bank 좌표는 굴포스 폭포 부근이며 현재 사진은 게이시르 온천 지대. 개인 촬영의 다른 온천 후보는 제외."
+      }
+    },
+    {
+      "id": "nat_3_2",
+      "category": "자연",
+      "stage": 3,
+      "country": "노르웨이",
+      "aliases": [
+        "노르웨이",
+        "Norway"
+      ],
+      "scene_title": "가파른 절벽 사이로 깊은 바닷물이 굽이쳐 들어오는 피오르 계곡",
+      "images": {
+        "left": "nature/stage_3/nat_3_2/left.jpg",
+        "front": "nature/stage_3/nat_3_2/front.jpg",
+        "right": "nature/stage_3/nat_3_2/right.jpg",
+        "satellite_hint": "nature/stage_3/nat_3_2/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "유럽의 북쪽에 있어요. 서쪽 바다가 긴 골짜기 안쪽까지 깊게 들어와 있어요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_3/nat_3_2/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 오슬로예요. 사진 속 지역은 북쪽에 있지만, 따뜻한 바닷물의 영향으로 바다가 쉽게 얼지 않아요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Sdj8KURLpfJipUXzoGmjlg&heading=225.0&pitch=0.0&fov=90.0",
+          "pano": "Sdj8KURLpfJipUXzoGmjlg",
+          "capture_date": "2010년 4월",
+          "heading": 225.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Sdj8KURLpfJipUXzoGmjlg&heading=240.0&pitch=0.0&fov=90.0",
+          "pano": "Sdj8KURLpfJipUXzoGmjlg",
+          "capture_date": "2010년 4월",
+          "heading": 240.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Sdj8KURLpfJipUXzoGmjlg&heading=255.0&pitch=0.0&fov=90.0",
+          "pano": "Sdj8KURLpfJipUXzoGmjlg",
+          "capture_date": "2010년 4월",
+          "heading": 255.0,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@62.1008,8.9197672,1973233m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    },
+    {
+      "id": "nat_3_3",
+      "category": "자연",
+      "stage": 3,
+      "country": "페루",
+      "aliases": [
+        "페루",
+        "Peru"
+      ],
+      "scene_title": "구름이 낮게 깔린 가파른 높은 산맥과 초록빛 계단식 밭",
+      "images": {
+        "left": "nature/stage_3/nat_3_3/left.jpg",
+        "front": "nature/stage_3/nat_3_3/front.jpg",
+        "right": "nature/stage_3/nat_3_3/right.jpg",
+        "satellite_hint": "nature/stage_3/nat_3_3/satellite_hint.jpg"
+      },
+      "hints": {
+        "hint_1": {
+          "text": "남아메리카의 서쪽에 있어요. 태평양과 맞닿아 있고 높은 안데스산맥이 지나가요. 위성사진에서 땅과 바다의 모양을 살펴보세요.",
+          "image": "nature/stage_3/nat_3_3/satellite_hint.jpg"
+        },
+        "hint_2": {
+          "text": "수도는 리마예요. 사진 속 유적은 아주 높은 산에 있어요. 주변 산에는 안개와 구름이 자주 껴요."
+        }
+      },
+      "sources": {
+        "left": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=mD4ThA4SthLifTAdt0lb4A&heading=333.61&pitch=0.0&fov=90.0",
+          "pano": "mD4ThA4SthLifTAdt0lb4A",
+          "capture_date": "2015년 8월",
+          "heading": 333.61,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "front": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=mD4ThA4SthLifTAdt0lb4A&heading=353.61&pitch=0.0&fov=90.0",
+          "pano": "mD4ThA4SthLifTAdt0lb4A",
+          "capture_date": "2015년 8월",
+          "heading": 353.61,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "right": {
+          "revisit_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=mD4ThA4SthLifTAdt0lb4A&heading=13.61&pitch=0.0&fov=90.0",
+          "pano": "mD4ThA4SthLifTAdt0lb4A",
+          "capture_date": "2015년 8월",
+          "heading": 13.61,
+          "pitch": 0.0,
+          "fov": 90.0,
+          "google_provider_confirmed": true
+        },
+        "satellite": {
+          "revisit_url": "https://www.google.com/maps/@-13.1631,-69.1172656,8212505m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+          "credit": "이미지 ©2026 NASA,지도 데이터 ©2026 ",
+          "exact_view_url_available": true
+        }
+      }
+    }
+  ]
+}
