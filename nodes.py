@@ -6,17 +6,21 @@ from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from typing import Any
 
 from dotenv import load_dotenv
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.types import interrupt
 
 from state import (
     CATEGORIES,
+    GuardrailResult,
     QuizDialogDecision,
     QuizState,
+    StudyCardPlan,
     VideoSummaryPlan,
 )
 
@@ -70,93 +74,149 @@ def _log(msg: str) -> list[str]:
 # --- Real Google API Helpers ---
 
 
-def fetch_street_view_image(lat: float, lng: float, heading: int = 0, fov: int = 90) -> dict[str, Any]:
-    """Fetch a real outdoor Google Street View Static API URL after verifying panorama metadata."""
-    api_key = _get_google_cloud_api_key()
-    if not api_key:
-        raise ValueError("GOOGLE_MAPS_API_KEY가 .env에 설정되어 있지 않습니다.")
+# --- [Google Maps API 주석 처리: mock_data로 교체됨] ---
+# def fetch_street_view_image(lat: float, lng: float, heading: int = 0, fov: int = 90) -> dict[str, Any]:
+#     """Fetch a real outdoor Google Street View Static API URL after verifying panorama metadata."""
+#     api_key = _get_google_cloud_api_key()
+#     if not api_key:
+#         raise ValueError("GOOGLE_MAPS_API_KEY가 .env에 설정되어 있지 않습니다.")
+#
+#     meta: dict[str, Any] = {}
+#     for radius in (500, 5000):
+#         meta_params = urllib.parse.urlencode(
+#             {"location": f"{lat},{lng}", "radius": radius, "source": "outdoor", "key": api_key}
+#         )
+#         meta_url = f"https://maps.googleapis.com/maps/api/streetview/metadata?{meta_params}"
+#         req = urllib.request.Request(meta_url, headers={"User-Agent": "geoquiz-detective/0.1"})
+#         with urllib.request.urlopen(req, timeout=10) as resp:
+#             meta = json.load(resp)
+#         if meta.get("status") == "OK":
+#             break
+#
+#     status = meta.get("status", "")
+#     if status != "OK":
+#         err_msg = meta.get("error_message", "API 키, 결제 설정 또는 좌표를 확인하세요.")
+#         raise RuntimeError(f"Google Street View API 오류 ({status}): {err_msg}")
+#
+#     if meta.get("location"):
+#         lat = float(meta["location"]["lat"])
+#         lng = float(meta["location"]["lng"])
+#
+#     params = urllib.parse.urlencode(
+#         {
+#             "size": "640x360",
+#             "location": f"{lat},{lng}",
+#             "heading": int(heading) % 360,
+#             "fov": max(30, min(110, int(fov))),
+#             "pitch": 0,
+#             "source": "outdoor",
+#             "radius": 500,
+#             "key": api_key,
+#         }
+#     )
+#     return {
+#         "image_url": f"https://maps.googleapis.com/maps/api/streetview?{params}",
+#         "lat": lat,
+#         "lng": lng,
+#     }
+#
+#
+# def fetch_satellite_image(lat: float, lng: float, continent: str, age: int) -> tuple[str, str]:
+#     """Build a Google Maps Static API satellite URL with age-based zoom level and verify access."""
+#     api_key = _get_google_cloud_api_key()
+#     if not api_key:
+#         raise ValueError("GOOGLE_MAPS_API_KEY가 .env에 설정되어 있지 않습니다.")
+#
+#     if age <= 7:
+#         zoom = 6
+#         zoom_label = f"저학년 맞춤 확대 (zoom={zoom} · {continent})"
+#     elif age <= 10:
+#         zoom = 4
+#         zoom_label = f"중간 확대 (zoom={zoom} · {continent})"
+#     else:
+#         zoom = 3
+#         zoom_label = f"고학년 도전 (zoom={zoom} · {continent} 전체 중심)"
+#
+#     params = urllib.parse.urlencode(
+#         {
+#             "center": f"{lat},{lng}",
+#             "zoom": zoom,
+#             "size": "640x360",
+#             "maptype": "satellite",
+#             "markers": f"color:red|{lat},{lng}",
+#             "key": api_key,
+#         }
+#     )
+#     url = f"https://maps.googleapis.com/maps/api/staticmap?{params}"
+#
+#     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "geoquiz-detective/0.1"})
+#     try:
+#         with urllib.request.urlopen(req, timeout=10):
+#             pass
+#     except urllib.error.HTTPError as e:
+#         detail = e.read().decode("utf-8", "ignore")[:200]
+#         raise RuntimeError(
+#             f"Google Maps Static API 오류 (HTTP {e.code}): "
+#             f"Google Cloud Console에서 'Maps Static API'가 활성화되어 있는지 확인하세요. ({detail})"
+#         ) from e
+#
+#     return url, zoom_label
 
-    meta: dict[str, Any] = {}
-    for radius in (500, 5000):
-        meta_params = urllib.parse.urlencode(
-            {"location": f"{lat},{lng}", "radius": radius, "source": "outdoor", "key": api_key}
-        )
-        meta_url = f"https://maps.googleapis.com/maps/api/streetview/metadata?{meta_params}"
-        req = urllib.request.Request(meta_url, headers={"User-Agent": "geoquiz-detective/0.1"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            meta = json.load(resp)
-        if meta.get("status") == "OK":
-            break
 
-    status = meta.get("status", "")
-    if status != "OK":
-        err_msg = meta.get("error_message", "API 키, 결제 설정 또는 좌표를 확인하세요.")
-        raise RuntimeError(f"Google Street View API 오류 ({status}): {err_msg}")
-
-    if meta.get("location"):
-        lat = float(meta["location"]["lat"])
-        lng = float(meta["location"]["lng"])
-
-    params = urllib.parse.urlencode(
-        {
-            "size": "640x360",
-            "location": f"{lat},{lng}",
-            "heading": int(heading) % 360,
-            "fov": max(30, min(110, int(fov))),
-            "pitch": 0,
-            "source": "outdoor",
-            "radius": 500,
-            "key": api_key,
-        }
-    )
-    return {
-        "image_url": f"https://maps.googleapis.com/maps/api/streetview?{params}",
-        "lat": lat,
-        "lng": lng,
-    }
+MOCK_DATA_DIR = Path(__file__).with_name("mock_data")
+MOCK_MANIFEST_PATH = MOCK_DATA_DIR / "manifest.json"
 
 
-def fetch_satellite_image(lat: float, lng: float, continent: str, age: int) -> tuple[str, str]:
-    """Build a Google Maps Static API satellite URL with age-based zoom level and verify access."""
-    api_key = _get_google_cloud_api_key()
-    if not api_key:
-        raise ValueError("GOOGLE_MAPS_API_KEY가 .env에 설정되어 있지 않습니다.")
+def load_mock_entry(question_id: str) -> dict[str, Any]:
+    """Load local mock images and hint metadata for a question ID from mock_data/manifest.json."""
+    with MOCK_MANIFEST_PATH.open("r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    for item in manifest.get("questions", []):
+        if item.get("id") == question_id:
+            return item
+    raise KeyError(f"mock_data/manifest.json에서 문제 ID '{question_id}'를 찾을 수 없습니다.")
 
-    if age <= 7:
-        zoom = 6
-        zoom_label = f"저학년 맞춤 확대 (zoom={zoom} · {continent})"
-    elif age <= 10:
-        zoom = 4
-        zoom_label = f"중간 확대 (zoom={zoom} · {continent})"
-    else:
-        zoom = 3
-        zoom_label = f"고학년 도전 (zoom={zoom} · {continent} 전체 중심)"
 
-    params = urllib.parse.urlencode(
-        {
-            "center": f"{lat},{lng}",
-            "zoom": zoom,
-            "size": "640x360",
-            "maptype": "satellite",
-            "markers": f"color:red|{lat},{lng}",
-            "key": api_key,
-        }
-    )
-    url = f"https://maps.googleapis.com/maps/api/staticmap?{params}"
+def retrieve_google_rag_context(question: dict[str, Any]) -> str:
+    """Retrieve live historical & recent Google News snippets for RAG-based hint_0."""
+    aliases = question.get("aliases") or []
+    landmark_kw = next((a for a in aliases if a != question.get("country")), question.get("country", ""))
+    query = f"{question.get('country', '')} {landmark_kw}".strip()
 
-    # Verify the API key actually has Maps Static API enabled so errors are surfaced clearly
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "geoquiz-detective/0.1"})
+    parts: list[str] = []
     try:
-        with urllib.request.urlopen(req, timeout=10):
-            pass
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "ignore")[:200]
-        raise RuntimeError(
-            f"Google Maps Static API 오류 (HTTP {e.code}): "
-            f"Google Cloud Console에서 'Maps Static API'가 활성화되어 있는지 확인하세요. ({detail})"
-        ) from e
+        wiki_url = f"https://ko.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(landmark_kw)}"
+        req = urllib.request.Request(wiki_url, headers={"User-Agent": "geoquiz-detective/0.1"})
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            wiki = json.load(resp)
+        if wiki.get("extract"):
+            parts.append(f"[백과사전] {wiki['extract'][:350]}")
+    except Exception:
+        pass
 
-    return url, zoom_label
+    try:
+        rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=ko&gl=KR&ceid=KR:ko"
+        req = urllib.request.Request(rss_url, headers={"User-Agent": "geoquiz-detective/0.1"})
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            root = ET.fromstring(resp.read())
+        titles = [el.text for el in root.findall("./channel/item/title")[:3] if el.text]
+        if titles:
+            parts.append(f"[최근 구글 뉴스] {' | '.join(titles)}")
+    except Exception:
+        pass
+
+    return "\n".join(parts)
+
+
+@tool
+def google_rag_search_tool(country: str, landmark: str) -> str:
+    """Search Wikipedia and Google News RSS for historical facts and recent issues about a country or landmark."""
+    return retrieve_google_rag_context({"country": country, "aliases": [country, landmark]}) or (
+        "추가 검색 결과가 없어 기본 배경 노트를 참고합니다."
+    )
+
+
+rag_tools = [google_rag_search_tool]
 
 
 def _fetch_youtube_transcript(video_id: str) -> str:
@@ -298,54 +358,75 @@ def load_stage_node(state: QuizState) -> dict:
 
 
 def prepare_question_node(state: QuizState) -> dict:
-    """03-2. 현재 문항의 실제 Google Street View 이미지와 나이별 위성사진을 로드합니다."""
+    """03-2. 현재 문항의 mock_data 로컬 거리뷰(left/front/right) 및 위성사진 힌트를 로드합니다."""
     questions = state.get("stage_questions") or []
     idx = state.get("question_index", 0)
     question = questions[idx]
-    age = state.get("age", 9)
 
-    heading = int(question.get("heading", 0))
-    sv = fetch_street_view_image(question["lat"], question["lng"], heading=heading, fov=90)
-    sat_uri, zoom_label = fetch_satellite_image(
-        sv["lat"], sv["lng"], question["continent"], age
-    )
+    # --- [Google Maps API 호출 주석 처리] ---
+    # heading = int(question.get("heading", 0))
+    # sv = fetch_street_view_image(question["lat"], question["lng"], heading=heading, fov=90)
+    # sat_uri, zoom_label = fetch_satellite_image(
+    #     sv["lat"], sv["lng"], question["continent"], age
+    # )
+
+    mock_entry = load_mock_entry(question["id"])
+    imgs = mock_entry["images"]
+    sv_images = {
+        "left": str(MOCK_DATA_DIR / imgs["left"]),
+        "front": str(MOCK_DATA_DIR / imgs["front"]),
+        "right": str(MOCK_DATA_DIR / imgs["right"]),
+    }
+    sat_rel = mock_entry.get("hints", {}).get("hint_1", {}).get("image") or imgs["satellite_hint"]
+    sat_uri = str(MOCK_DATA_DIR / sat_rel)
+    lat = float(question.get("lat", 0.0))
+    lng = float(question.get("lng", 0.0))
+    zoom_label = f"위성사진 힌트 · {question.get('continent', '')} (위도 {lat:.2f}°, 경도 {lng:.2f}°)"
 
     stage = state.get("current_stage", 1)
     is_retry = state.get("is_retry_phase", False)
     intro_msg = (
         f"🔍 **{'[오답 재도전] ' if is_retry else ''}{stage}단계 {idx + 1}번 문제!**\n"
-        "왼쪽 로드뷰 사진을 보고 어느 나라인지 맞혀보세요! "
-        "(어렵거나 힌트가 필요하면 편하게 말해 주세요.)"
+        "왼쪽 로드뷰 사진을 보고 **나라 이름, 도시 이름, 건물명** 중 하나를 맞혀보세요! "
+        "(좌/우 버튼으로 주변을 둘러볼 수 있고, 어려우면 힌트를 달라고 말해 주세요.)"
     )
 
     return {
         "current_question": question,
-        "street_view_uri": sv["image_url"],
-        "street_view_lat": sv["lat"],
-        "street_view_lng": sv["lng"],
-        "street_view_heading": heading,
+        "street_view_uri": sv_images["front"],
+        "street_view_images": sv_images,
         "satellite_uri": sat_uri,
         "satellite_zoom_label": zoom_label,
+        "hint0_used": False,
+        "hint0_text": mock_entry.get("hints", {}).get("hint_0", {}).get("text", ""),
         "hint1_used": False,
-        "hint1_text": "",
+        "hint1_text": mock_entry.get("hints", {}).get("hint_1", {}).get("text", ""),
         "hint2_used": False,
-        "hint2_text": "",
+        "hint2_text": mock_entry.get("hints", {}).get("hint_2", {}).get("text", ""),
+        "reflection_count": 0,
+        "guardrail_passed": True,
+        "guardrail_critique": "",
+        "remediation_bundle": {"video": {}, "study_card": {}},
         "phase": "quiz",
         "messages": [AIMessage(content=intro_msg)],
         "execution_logs": _log(
             f"[prepare_question] {stage}단계 "
-            f"{'재도전 ' if is_retry else ''}Google 이미지 로드 완료 ({question['country']})"
+            f"{'재도전 ' if is_retry else ''}mock_data 이미지 로드 완료 ({question['id']} / {question['country']})"
         ),
     }
 
 
 def quiz_hitl_node(state: QuizState) -> dict:
-    """03. 대화형 문제 풀이 HITL: 대화를 분석해 정답 판별 또는 필요 시 힌트 1(위성)/힌트 2(수도·기후) 제공."""
+    """03. 대화형 문제 풀이 HITL: 대화를 분석해 사용자가 원하는 힌트만 선택 제공하거나 정답을 판별합니다."""
     question = state["current_question"]
     age = state.get("age", 9)
     category = state.get("category", "자연")
+    hint0_used = state.get("hint0_used", False)
     hint1_used = state.get("hint1_used", False)
     hint2_used = state.get("hint2_used", False)
+    hint0_text = state.get("hint0_text", "")
+    hint1_text = state.get("hint1_text", "")
+    hint2_text = state.get("hint2_text", "")
 
     payload = interrupt(
         {
@@ -370,18 +451,26 @@ def quiz_hitl_node(state: QuizState) -> dict:
         [
             SystemMessage(
                 content=(
-                    f"당신은 {age}세 어린이와 함께 세계 나라 퀴즈를 푸는 다정한 지리 탐험 튜터입니다.\n"
-                    f"현재 문제 정답 나라: {question['country']} (허용 별칭: {question.get('aliases', [])})\n"
-                    f"수도: {question['capital']}, 대륙: {question['continent']}, 지리 특징: {question['climate_hint']}\n"
-                    f"현재 힌트 사용 상태 -> 힌트1(위성사진) 제공됨: {hint1_used}, 힌트2(수도/기후) 제공됨: {hint2_used}\n\n"
-                    "규칙:\n"
-                    "1. 아이가 정답 나라를 말했으면(오타/유사표기/영어 포함) intent='guess_correct'.\n"
-                    "2. 아이가 명백히 다른 나라 이름을 찍어 답했으면 intent='guess_wrong'.\n"
-                    "3. 아이가 모르겠다거나 어렵다고 하거나 힌트/지도/위치를 원할 때:\n"
-                    "   - 아직 hint1_used가 False이면 intent='need_hint1' (reply_message에 대륙·위치 힌트 설명, 나라 이름 금지!).\n"
-                    "   - 이미 hint1_used가 True이거나 수도/기후/더 자세한 힌트를 원하면 intent='need_hint2' "
-                    "(reply_message에 반드시 수도 이름과 기후·지리 특징을 포함하되, 정답 나라 이름은 절대 노출 금지!).\n"
-                    "4. 단순 질문이나 대화면 intent='chat'으로 친절하게 답해주세요."
+                    f"당신은 {age}세 어린이와 함께 세계 거리뷰 퀴즈를 푸는 다정한 지리 탐험 튜터입니다.\n"
+                    f"현재 문제 정답 -> 나라: {question['country']}, 장소 설명: {question['scene_title']}, "
+                    f"허용 정답 목록(나라·도시·건물명): {question.get('aliases', [])}\n"
+                    f"대륙: {question['continent']}, 기후·지리 특징: {question['climate_hint']}\n"
+                    f"참고용 상세 힌트 원문 (그대로 복사하지 말고 정제하여 답변하세요):\n"
+                    f"- hint_0 (구글링 RAG 역사·최근 이슈 노트, 제공됨={hint0_used}): {hint0_text}\n"
+                    f"- hint_1 (위성사진·대륙 노트, 제공됨={hint1_used}): {hint1_text}\n"
+                    f"- hint_2 (기후·지리 + 이미지 세부 단서 통합 노트, 제공됨={hint2_used}): {hint2_text}\n\n"
+                    "규칙 (반드시 사용자가 원하는 힌트만 정제하여 제공하세요!):\n"
+                    "1. 아이가 이 장소의 ① 나라 이름, ② 도시 이름, ③ 대표적인 건물·장소명 중 하나만 맞혀도"
+                    "(오타/유사표기/영어 포함) intent='guess_correct'로 통과시키세요.\n"
+                    "2. 아이가 명백히 다른 틀린 나라/도시/건물을 한 가지로 찍어 답했으면 intent='guess_wrong'.\n"
+                    "3. 대륙만 말했거나, 두 개 이상 후보를 나열했거나, 의미/철자가 불분명해 정오답이 애매한 경우 "
+                    "intent='ambiguous'로 분류하고 오답 처리하지 말고 '나라·도시·건물 이름 중 하나로 다시 말해줄래요?'처럼 다시 말하도록 요청하세요.\n"
+                    "4. 아이가 역사적 이야기, 문화 배경, 최근 이슈, 또는 첫 번째 배경 힌트를 원하면 intent='need_hint0'.\n"
+                    "5. 아이가 위성사진/지도/대륙/어느 쪽 위치인지 물으면 intent='need_hint1'.\n"
+                    "6. 아이가 기후/날씨/지리 특징 또는 사진 속 건물·도로·자연 세부 단서 설명을 원하면 intent='need_hint2' (수도 이름은 절대 넣지 마세요!).\n"
+                    "7. 힌트를 줄 때는 상세 원문을 통째로 나열하지 말고, 아이의 질문과 나이에 맞춰 핵심 단서 1~2가지만 쉽고 다정하게 정제해 reply_message에 작성하세요.\n"
+                    "8. 단순 질문이나 대화면 intent='chat'으로 친절하게 답해주세요.\n"
+                    "※ 정답 나라·도시·건물명은 guess_correct가 아닌 한 절대 노출하지 마세요."
                 )
             ),
             HumanMessage(content=f"최근 대화:\n{history_str}\n\n아이의 새 입력: {user_text}"),
@@ -389,35 +478,68 @@ def quiz_hitl_node(state: QuizState) -> dict:
     )
 
     intent = decision.intent
-    if intent == "need_hint1" and hint1_used:
-        intent = "need_hint2"
+
+    if intent == "need_hint0":
+        return {
+            "last_action": "hint0",
+            "last_user_input": user_text,
+            "draft_reply": decision.reply_message.strip(),
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
+            "messages": [HumanMessage(content=user_text)],
+            "execution_logs": _log("[quiz_hitl] 의도 분류 -> hint0_rag 노드로 분기"),
+        }
 
     if intent == "need_hint1":
         return {
-            "hint1_used": True,
-            "hint1_text": decision.reply_message,
             "last_action": "hint1",
-            "last_feedback": f"🛰️ 힌트 1(위성사진): {decision.reply_message}",
-            "messages": [HumanMessage(content=user_text), AIMessage(content=decision.reply_message)],
-            "execution_logs": _log("[quiz_hitl] 대화 분석 -> 힌트 1(위성사진) 자동 제공"),
+            "last_user_input": user_text,
+            "draft_reply": decision.reply_message.strip(),
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
+            "messages": [HumanMessage(content=user_text)],
+            "execution_logs": _log("[quiz_hitl] 의도 분류 -> hint1_satellite 노드로 분기"),
         }
 
     if intent == "need_hint2":
         return {
-            "hint2_used": True,
-            "hint2_text": decision.reply_message,
             "last_action": "hint2",
-            "last_feedback": f"📝 힌트 2(수도·기후): {decision.reply_message}",
-            "messages": [HumanMessage(content=user_text), AIMessage(content=decision.reply_message)],
-            "execution_logs": _log("[quiz_hitl] 대화 분석 -> 힌트 2(수도/기후 텍스트) 자동 제공"),
+            "last_user_input": user_text,
+            "draft_reply": decision.reply_message.strip(),
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
+            "messages": [HumanMessage(content=user_text)],
+            "execution_logs": _log("[quiz_hitl] 의도 분류 -> hint2_image 노드로 분기"),
+        }
+
+    if intent == "ambiguous":
+        reask = decision.reply_message.strip() or (
+            "조금 헷갈리는 답변이에요! 나라 이름, 도시 이름, 건물명 중 하나로 한 번만 더 정확히 말해줄래요?"
+        )
+        return {
+            "last_action": "ambiguous",
+            "draft_reply": reask,
+            "last_feedback": reask,
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
+            "messages": [HumanMessage(content=user_text), AIMessage(content=reask)],
+            "execution_logs": _log(f"[quiz_hitl] 정오답 애매함('{user_text}') -> 재입력 요청(guardrail 경유)"),
         }
 
     if intent == "chat":
         return {
             "last_action": "chat",
+            "draft_reply": decision.reply_message.strip(),
             "last_feedback": decision.reply_message,
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
             "messages": [HumanMessage(content=user_text), AIMessage(content=decision.reply_message)],
-            "execution_logs": _log(f"[quiz_hitl] 대화 분석 -> 일반 대화 응답 ('{user_text}')"),
+            "execution_logs": _log(f"[quiz_hitl] 대화 분석 -> guardrail 검수로 이동 ('{user_text}')"),
         }
 
     if intent == "guess_correct":
@@ -434,39 +556,333 @@ def quiz_hitl_node(state: QuizState) -> dict:
     if all(w["country"] != question["country"] for w in wrong_queue):
         wrong_queue.append(question)
 
+    return {
+        "last_action": "wrong",
+        "wrong_queue": wrong_queue,
+        "remediation_bundle": {"video": {}, "study_card": {}},
+        "last_feedback": decision.reply_message,
+        "messages": [HumanMessage(content=user_text), AIMessage(content=decision.reply_message)],
+        "execution_logs": _log(f"[quiz_hitl] 대화 분석 -> 오답('{user_text}') -> 병렬 오답 학습(YouTube + 복습카드) 시작"),
+    }
+
+
+def hint0_rag_node(state: QuizState) -> dict:
+    """03-H0. Tool Calling(google_rag_search_tool) + Reflection 지원 구글링 RAG 힌트 노드."""
+    question = state["current_question"]
+    age = state.get("age", 9)
+    user_text = state.get("last_user_input", "")
+    hint0_text = state.get("hint0_text", "")
+    draft = state.get("draft_reply", "")
+    critique = state.get("guardrail_critique", "")
+    msgs = state.get("messages") or []
+
+    # Reflection 루프백 시 피드백 반영 재생성
+    if critique:
+        refined = get_llm().with_structured_output(QuizDialogDecision).invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반드시 반영하여 "
+                        f"정답({question['country']}, {question.get('aliases', [])})을 절대 노출하지 말고 "
+                        "역사·최근 이슈 힌트를 안전하게 다시 작성하세요. intent='need_hint0' 고정."
+                    )
+                ),
+                HumanMessage(content=f"이전 초안: {draft}\n검수 피드백: {critique}\n기존 노트: {hint0_text}"),
+            ]
+        )
+        msg = refined.reply_message.strip() or hint0_text
+        return {
+            "hint0_used": True,
+            "hint0_text": msg,
+            "draft_reply": msg,
+            "last_feedback": f"📚 역사·이슈 힌트(구글링 RAG): {msg}",
+            "messages": [AIMessage(content=f"📚 {msg}")],
+            "execution_logs": _log("[hint0_rag] Reflection 피드백 반영 재작성 완료"),
+        }
+
+    # ToolNode 실행 결과(ToolMessage)가 아직 없으면 LLM bind_tools 호출
+    if not (msgs and isinstance(msgs[-1], ToolMessage)):
+        aliases = question.get("aliases") or []
+        landmark_kw = next((a for a in aliases if a != question.get("country")), question.get("country", ""))
+        llm_obj = get_llm()
+        if hasattr(llm_obj, "bind_tools"):
+            llm_with_tools = llm_obj.bind_tools(rag_tools)
+            ai_msg = llm_with_tools.invoke(
+                [
+                    SystemMessage(
+                        content=(
+                            "역사·최근 이슈 힌트를 만들기 위해 먼저 google_rag_search_tool을 호출해 검색 결과를 가져오세요."
+                        )
+                    ),
+                    HumanMessage(content=f"나라: {question['country']}, 장소: {landmark_kw}, 질문: {user_text}"),
+                ]
+            )
+            if getattr(ai_msg, "tool_calls", None):
+                return {
+                    "messages": [ai_msg],
+                    "execution_logs": _log("[hint0_rag] Tool Calling 요청 -> rag_tools(ToolNode)"),
+                }
+        live_rag = retrieve_google_rag_context(question)
+    else:
+        live_rag = str(msgs[-1].content)
+
+    if live_rag:
+        rag_refined = get_llm().with_structured_output(QuizDialogDecision).invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"당신은 {age}세 어린이 지리 튜터입니다. 아래 실시간 구글링 RAG 자료와 기존 노트를 바탕으로 "
+                        f"정답({question['country']}, {question.get('aliases', [])}) 이름을 절대 노출하지 말고, "
+                        "역사적 사실이나 최근 이슈 중 흥미로운 1~2가지만 쉽고 다정한 한국어로 정제해 reply_message에 작성하세요. "
+                        "intent는 반드시 'need_hint0'으로 고정하세요."
+                    )
+                ),
+                HumanMessage(content=f"질문: {user_text}\n\n실시간 구글 RAG 검색 결과:\n{live_rag}\n\n기존 노트:\n{hint0_text}"),
+            ]
+        )
+        msg = rag_refined.reply_message.strip() or draft or hint0_text
+    else:
+        msg = draft or hint0_text
+
+    return {
+        "hint0_used": True,
+        "hint0_text": msg,
+        "draft_reply": msg,
+        "last_feedback": f"📚 역사·이슈 힌트(구글링 RAG): {msg}",
+        "messages": [AIMessage(content=f"📚 {msg}")],
+        "execution_logs": _log("[hint0_rag] 구글링 RAG 기반 역사·이슈 힌트 제공 완료"),
+    }
+
+
+def hint1_satellite_node(state: QuizState) -> dict:
+    """03-H1. 위성사진 및 대륙·위경도 위치 힌트 제공 노드 (Reflection 지원)."""
+    question = state.get("current_question") or {}
+    age = state.get("age", 9)
+    lat = float(question.get("lat", 0.0))
+    lng = float(question.get("lng", 0.0))
+    critique = state.get("guardrail_critique", "")
+    coord_text = f"📍 위도 {lat:.2f}°, 경도 {lng:.2f}°"
+
+    if critique:
+        refined = get_llm().with_structured_output(QuizDialogDecision).invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반영해 정답({question.get('country')}) 없이 "
+                        "위성사진 대륙 위치 힌트를 안전하게 다시 작성하세요. intent='need_hint1' 고정."
+                    )
+                ),
+                HumanMessage(content=f"이전 초안: {state.get('draft_reply')}\n검수 피드백: {critique}"),
+            ]
+        )
+        base_msg = refined.reply_message.strip() or state.get("hint1_text", "")
+    else:
+        base_msg = state.get("draft_reply", "").strip() or state.get("hint1_text", "")
+
+    msg = base_msg if "위도" in base_msg else f"{base_msg} ({coord_text})"
+    return {
+        "hint1_used": True,
+        "hint1_text": msg,
+        "draft_reply": msg,
+        "last_feedback": f"🛰️ 위성사진 힌트: {msg}",
+        "messages": [AIMessage(content=f"🛰️ {msg}")],
+        "execution_logs": _log(f"[hint1_satellite] 위성사진 및 위경도({coord_text}) 힌트 제공 완료"),
+    }
+
+
+def hint2_image_node(state: QuizState) -> dict:
+    """03-H2. 기후·지리 특징 및 이미지 세부 단서 통합 힌트 제공 노드 (Reflection 지원)."""
+    question = state.get("current_question") or {}
+    age = state.get("age", 9)
+    critique = state.get("guardrail_critique", "")
+
+    if critique:
+        refined = get_llm().with_structured_output(QuizDialogDecision).invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반영해 정답({question.get('country')}) 및 수도 없이 "
+                        "기후·이미지 단서 힌트를 안전하게 다시 작성하세요. intent='need_hint2' 고정."
+                    )
+                ),
+                HumanMessage(content=f"이전 초안: {state.get('draft_reply')}\n검수 피드백: {critique}"),
+            ]
+        )
+        msg = refined.reply_message.strip() or state.get("hint2_text", "")
+    else:
+        msg = state.get("draft_reply", "").strip() or state.get("hint2_text", "")
+
+    return {
+        "hint2_used": True,
+        "hint2_text": msg,
+        "draft_reply": msg,
+        "last_feedback": f"📝 기후·이미지 세부 단서 힌트: {msg}",
+        "messages": [AIMessage(content=f"📝 {msg}")],
+        "execution_logs": _log("[hint2_image] 기후·이미지 세부 단서 힌트 제공 완료"),
+    }
+
+
+UNSAFE_KEYWORDS: tuple[str, ...] = (
+    "(상용화 시 비속어 검수 공개 API 사용)",
+)
+
+
+def guardrail_node(state: QuizState) -> dict:
+    """03-G. Reflection 기반 어린이 안전성·스포일러 가드레일 노드 (최대 2회 반성 루프)."""
+    question = state.get("current_question") or {}
+    age = state.get("age", 9)
+    action = state.get("last_action", "chat")
+    reflection_count = state.get("reflection_count", 0)
+    reply = state.get("draft_reply", "").strip()
+    if not reply:
+        msgs = state.get("messages") or []
+        if msgs and isinstance(msgs[-1], AIMessage):
+            reply = str(msgs[-1].content)
+
+    # 1차: 코드 레벨 결정적 비속어 & 정답/수도 스포일러 검사
+    forbidden_answers = [
+        kw for kw in [question.get("country", ""), question.get("capital", ""), *(question.get("aliases") or [])]
+        if kw and len(kw.strip()) >= 2
+    ]
+    has_profanity = any(bad in reply for bad in UNSAFE_KEYWORDS)
+    leaked_spoilers = [kw for kw in forbidden_answers if kw.lower() in reply.lower()]
+
+    # 2차: LLM 기반 안전성·눈높이·우회 스포일러 검수
+    check: GuardrailResult = get_llm().with_structured_output(GuardrailResult).invoke(
+        [
+            SystemMessage(
+                content=(
+                    f"당신은 {age}세 어린이를 보호하는 안전·스포일러 가드레일 검수관입니다.\n"
+                    f"금지 정답 목록(나라·도시·건물·수도): {forbidden_answers}\n"
+                    "1) 비속어, 폭력적/부적절한 표현, 어린이가 이해하기 힘든 표현이 있으면 is_safe=False.\n"
+                    "2) 금지 정답이 직간접적으로 노출되었으면 has_spoiler=True.\n"
+                    "둘 중 하나라도 해당하면 구체적인 수정 이유를 reason에, 안전한 대체 문장을 sanitized_reply에 작성하세요."
+                )
+            ),
+            HumanMessage(content=f"검수할 튜터 응답:\n{reply}"),
+        ]
+    )
+
+    failed = has_profanity or bool(leaked_spoilers) or (not check.is_safe) or check.has_spoiler
+
+    # Evaluator-Optimizer / Reflection 루프백 (힌트 노드에서 최대 2회까지 재생성)
+    if failed and reflection_count < 2 and action in ("hint0", "hint1", "hint2"):
+        critique_parts = []
+        if has_profanity:
+            critique_parts.append("부적절한 표현을 제거하세요.")
+        if leaked_spoilers:
+            critique_parts.append(f"정답 스포일러({', '.join(leaked_spoilers)})를 절대 쓰지 마세요.")
+        if check.reason:
+            critique_parts.append(check.reason)
+        critique = " ".join(critique_parts) or "안전하고 스포일러 없는 표현으로 다시 작성하세요."
+        return {
+            "guardrail_passed": False,
+            "reflection_count": reflection_count + 1,
+            "guardrail_critique": critique,
+            "execution_logs": _log(
+                f"[guardrail] 불합격(반성 {reflection_count + 1}/2) -> {action} 재생성 요청: {critique}"
+            ),
+        }
+
+    # 통과했거나 최대 반복 횟수 도달 시 최종 안전 정제 후 종료
+    final_reply = reply
+    if failed:
+        if check.sanitized_reply.strip():
+            final_reply = check.sanitized_reply.strip()
+        elif has_profanity:
+            final_reply = "우리 함께 사진 속 건물과 자연 단서를 차근차근 살펴보며 맞혀볼까요?"
+        for kw in sorted(forbidden_answers, key=len, reverse=True):
+            final_reply = final_reply.replace(kw, "OO").replace(kw.lower(), "OO")
+
+    updates: dict[str, Any] = {
+        "guardrail_passed": True,
+        "guardrail_critique": "",
+        "draft_reply": final_reply,
+        "execution_logs": _log(
+            f"[guardrail] 검수 통과 (safe={not has_profanity and check.is_safe}, spoiler={bool(leaked_spoilers) or check.has_spoiler})"
+        ),
+    }
+
+    if final_reply != reply:
+        prefix = {"hint0": "📚 ", "hint1": "🛰️ ", "hint2": "📝 "}.get(action, "")
+        updates["messages"] = [AIMessage(content=f"{prefix}{final_reply}")]
+        updates["last_feedback"] = final_reply
+        if action == "hint0":
+            updates["hint0_text"] = final_reply
+        elif action == "hint1":
+            updates["hint1_text"] = final_reply
+        elif action == "hint2":
+            updates["hint2_text"] = final_reply
+
+    return updates
+
+
+def wrong_youtube_node(state: QuizState) -> dict:
+    """04-P1. 병렬 오답 학습 노드 1: YouTube 교육 영상 검색 및 자막 요약 (remediation_bundle['video'] 병합)."""
+    question = state["current_question"]
+    category = state.get("category", "자연")
+    age = state.get("age", 9)
+
     video = search_educational_youtube(
         country=question["country"],
         category=category,
         climate_hint=question["climate_hint"],
         age=age,
     )
-
     return {
-        "last_action": "wrong",
-        "wrong_queue": wrong_queue,
-        "current_video": video,
-        "last_feedback": decision.reply_message,
-        "messages": [HumanMessage(content=user_text), AIMessage(content=decision.reply_message)],
-        "execution_logs": _log(f"[quiz_hitl] 대화 분석 -> 오답('{user_text}') -> YouTube 학습 영상 준비"),
+        "remediation_bundle": {"video": video},
+        "execution_logs": _log(f"[wrong_youtube] 병렬 YouTube 영상 검색 완료: {video.get('title', '')}"),
+    }
+
+
+def wrong_study_card_node(state: QuizState) -> dict:
+    """04-P2. 병렬 오답 학습 노드 2: 핵심 지리 복습 카드 생성 (remediation_bundle['study_card'] 병합)."""
+    question = state["current_question"]
+    age = state.get("age", 9)
+    card_plan: StudyCardPlan = get_llm().with_structured_output(StudyCardPlan).invoke(
+        [
+            SystemMessage(
+                content=(
+                    f"당신은 {age}세 어린이 지리 선생님입니다. "
+                    "아이가 틀린 나라의 핵심 특징을 한눈에 기억할 수 있도록 짧은 복습 카드 제목과 핵심 한 줄을 작성하세요."
+                )
+            ),
+            HumanMessage(
+                content=f"나라: {question['country']}, 대륙: {question['continent']}, 특징: {question['climate_hint']}"
+            ),
+        ]
+    )
+    return {
+        "remediation_bundle": {
+            "study_card": {"title": card_plan.card_title, "key_fact": card_plan.key_fact}
+        },
+        "execution_logs": _log(f"[wrong_study_card] 병렬 복습 카드 생성 완료: {card_plan.card_title}"),
     }
 
 
 def video_lesson_node(state: QuizState) -> dict:
-    """04. 오답 학습 영상 시청 HITL (YouTube Data API v3 검색 영상 제공)."""
+    """04. 병렬 오답 학습 결과(YouTube 영상 + 복습 카드)를 합쳐 시청하는 HITL 노드."""
     question = state["current_question"]
-    video = state.get("current_video") or {}
+    bundle = state.get("remediation_bundle") or {}
+    video = dict(bundle.get("video") or state.get("current_video") or {})
+    study_card = bundle.get("study_card") or {}
+    if study_card:
+        video["study_card"] = study_card
+
     interrupt(
         {
             "type": "video_lesson",
             "question": question,
             "video": video,
+            "study_card": study_card,
         }
     )
 
     return {
+        "current_video": video,
         "phase": "video_lesson",
         "last_action": "video_done",
-        "execution_logs": _log(f"[video_lesson] '{question['country']}' YouTube 학습 영상 시청 완료"),
+        "execution_logs": _log(f"[video_lesson] '{question['country']}' 병렬 학습 영상 & 복습 카드 시청 완료"),
     }
 
 

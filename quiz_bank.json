@@ -10,7 +10,12 @@
         "한국",
         "남한",
         "Korea",
-        "South Korea"
+        "South Korea",
+        "서울",
+        "경복궁",
+        "광화문",
+        "Seoul",
+        "Gyeongbokgung"
       ],
       "capital": "서울",
       "continent": "아시아",
@@ -27,7 +32,11 @@
       "country": "프랑스",
       "aliases": [
         "프랑스",
-        "France"
+        "France",
+        "파리",
+        "에펠탑",
+        "Paris",
+        "Eiffel Tower"
       ],
       "capital": "파리",
       "continent": "유럽",
@@ -44,7 +53,14 @@
       "country": "이집트",
       "aliases": [
         "이집트",
-        "Egypt"
+        "Egypt",
+        "카이로",
+        "기자",
+        "피라미드",
+        "스핑크스",
+        "Cairo",
+        "Giza",
+        "Pyramid"
       ],
       "capital": "카이로",
       "continent": "아프리카",
@@ -61,7 +77,12 @@
       "country": "인도",
       "aliases": [
         "인도",
-        "India"
+        "India",
+        "아그라",
+        "뉴델리",
+        "타지마할",
+        "Agra",
+        "Taj Mahal"
       ],
       "capital": "뉴델리",
       "continent": "아시아",
@@ -78,7 +99,11 @@
       "country": "이탈리아",
       "aliases": [
         "이탈리아",
-        "Italy"
+        "Italy",
+        "로마",
+        "콜로세움",
+        "Rome",
+        "Colosseum"
       ],
       "capital": "로마",
       "continent": "유럽",
@@ -96,7 +121,12 @@
       "aliases": [
         "호주",
         "오스트레일리아",
-        "Australia"
+        "Australia",
+        "시드니",
+        "오페라하우스",
+        "시드니 오페라하우스",
+        "Sydney",
+        "Opera House"
       ],
       "capital": "캔버라",
       "continent": "오세아니아",
@@ -113,7 +143,12 @@
       "country": "스페인",
       "aliases": [
         "스페인",
-        "Spain"
+        "Spain",
+        "바르셀로나",
+        "사그라다 파밀리아",
+        "성가족성당",
+        "Barcelona",
+        "Sagrada Familia"
       ],
       "capital": "마드리드",
       "continent": "유럽",
@@ -130,7 +165,12 @@
       "country": "말레이시아",
       "aliases": [
         "말레이시아",
-        "Malaysia"
+        "Malaysia",
+        "쿠알라룸푸르",
+        "페트로나스 트윈타워",
+        "쌍둥이빌딩",
+        "Kuala Lumpur",
+        "Petronas"
       ],
       "capital": "쿠알라룸푸르",
       "continent": "아시아",
@@ -147,7 +187,12 @@
       "country": "독일",
       "aliases": [
         "독일",
-        "Germany"
+        "Germany",
+        "함부르크",
+        "엘프필하모니",
+        "노이슈반슈타인",
+        "Hamburg",
+        "Elbphilharmonie"
       ],
       "capital": "베를린",
       "continent": "유럽",
@@ -169,7 +214,11 @@
         "한국",
         "남한",
         "Korea",
-        "South Korea"
+        "South Korea",
+        "서울",
+        "서울역",
+        "Seoul",
+        "Seoul Station"
       ],
       "capital": "서울",
       "continent": "아시아",
@@ -187,12 +236,18 @@
       "aliases": [
         "영국",
         "United Kingdom",
-        "UK"
+        "UK",
+        "런던",
+        "웨스트민스터",
+        "빅벤",
+        "London",
+        "Big Ben",
+        "Westminster"
       ],
       "capital": "런던",
       "continent": "유럽",
       "lat": 51.5009,
-      "lng": -0.1220,
+      "lng": -0.122,
       "heading": 265,
       "scene_title": "빨간색 2층 버스가 도로를 달리고 커다란 시계탑이 보이는 강변 다리",
       "climate_hint": "비가 자주 오고 안개가 잘 끼지만 겨울에도 비교적 포근한 기후예요."
@@ -204,7 +259,12 @@
       "country": "일본",
       "aliases": [
         "일본",
-        "Japan"
+        "Japan",
+        "도쿄",
+        "시부야",
+        "시부야역",
+        "Tokyo",
+        "Shibuya"
       ],
       "capital": "도쿄",
       "continent": "아시아",
@@ -220,7 +280,13 @@
       "country": "이탈리아",
       "aliases": [
         "이탈리아",
-        "Italy"
+        "Italy",
+        "베네치아",
+        "베니스",
+        "대운하",
+        "리알토 다리",
+        "Venice",
+        "Venezia"
       ],
       "capital": "로마",
       "continent": "유럽",
@@ -236,7 +302,10 @@
       "country": "네덜란드",
       "aliases": [
         "네덜란드",
-        "Netherlands"
+        "Netherlands",
+        "암스테르담",
+        "암스테르담 중앙역",
+        "Amsterdam"
       ],
       "capital": "암스테르담",
       "continent": "유럽",
@@ -255,12 +324,17 @@
         "미국",
         "미합중국",
         "USA",
-        "United States"
+        "United States",
+        "샌프란시스코",
+        "금문교",
+        "골든게이트브리지",
+        "San Francisco",
+        "Golden Gate Bridge"
       ],
       "capital": "워싱턴 D.C.",
       "continent": "북아메리카",
       "lat": 37.8087,
-      "lng": -122.4750,
+      "lng": -122.475,
       "heading": 340,
       "scene_title": "넓은 바다 해협을 가로지르는 주황빛의 거대한 현수교 다리",
       "climate_hint": "해안가에 안개가 자주 끼고 여름에도 시원한 바람이 불어와요."
@@ -272,7 +346,12 @@
       "country": "스위스",
       "aliases": [
         "스위스",
-        "Switzerland"
+        "Switzerland",
+        "라우터브루넨",
+        "융프라우",
+        "베른",
+        "Lauterbrunnen",
+        "Jungfrau"
       ],
       "capital": "베른",
       "continent": "유럽",
@@ -288,7 +367,11 @@
       "country": "포르투갈",
       "aliases": [
         "포르투갈",
-        "Portugal"
+        "Portugal",
+        "리스본",
+        "트램",
+        "28번 트램",
+        "Lisbon"
       ],
       "capital": "리스본",
       "continent": "유럽",
@@ -304,7 +387,10 @@
       "country": "싱가포르",
       "aliases": [
         "싱가포르",
-        "Singapore"
+        "Singapore",
+        "창이공항",
+        "쥬얼 창이",
+        "Changi Airport"
       ],
       "capital": "싱가포르",
       "continent": "아시아",
@@ -326,7 +412,11 @@
         "한국",
         "남한",
         "Korea",
-        "South Korea"
+        "South Korea",
+        "제주",
+        "제주도",
+        "성산일출봉",
+        "Jeju"
       ],
       "capital": "서울",
       "continent": "아시아",
@@ -342,7 +432,12 @@
       "country": "일본",
       "aliases": [
         "일본",
-        "Japan"
+        "Japan",
+        "후지산",
+        "야마나시",
+        "시즈오카",
+        "가와구치코",
+        "Mount Fuji"
       ],
       "capital": "도쿄",
       "continent": "아시아",
@@ -358,7 +453,12 @@
       "country": "캐나다",
       "aliases": [
         "캐나다",
-        "Canada"
+        "Canada",
+        "밴프",
+        "레이크 루이스",
+        "로키산맥",
+        "Banff",
+        "Lake Louise"
       ],
       "capital": "오타와",
       "continent": "북아메리카",
@@ -374,7 +474,11 @@
       "country": "브라질",
       "aliases": [
         "브라질",
-        "Brazil"
+        "Brazil",
+        "이구아수",
+        "이과수 폭포",
+        "아마존",
+        "Iguazu"
       ],
       "capital": "브라질리아",
       "continent": "남아메리카",
@@ -392,7 +496,11 @@
         "미국",
         "미합중국",
         "USA",
-        "United States"
+        "United States",
+        "그랜드캐니언",
+        "그랜드캐년",
+        "애리조나",
+        "Grand Canyon"
       ],
       "capital": "워싱턴 D.C.",
       "continent": "북아메리카",
@@ -408,7 +516,11 @@
       "country": "그리스",
       "aliases": [
         "그리스",
-        "Greece"
+        "Greece",
+        "산토리니",
+        "이아 마을",
+        "Santorini",
+        "Oia"
       ],
       "capital": "아테네",
       "continent": "유럽",
@@ -424,7 +536,11 @@
       "country": "아이슬란드",
       "aliases": [
         "아이슬란드",
-        "Iceland"
+        "Iceland",
+        "게이시르",
+        "골든서클",
+        "레이캬비크",
+        "Geysir"
       ],
       "capital": "레이캬비크",
       "continent": "유럽",
@@ -440,7 +556,11 @@
       "country": "노르웨이",
       "aliases": [
         "노르웨이",
-        "Norway"
+        "Norway",
+        "게이랑에르",
+        "피오르",
+        "피오르드",
+        "Geiranger"
       ],
       "capital": "오슬로",
       "continent": "유럽",
@@ -456,12 +576,17 @@
       "country": "페루",
       "aliases": [
         "페루",
-        "Peru"
+        "Peru",
+        "마추픽추",
+        "쿠스코",
+        "안데스",
+        "Machu Picchu",
+        "Cusco"
       ],
       "capital": "리마",
       "continent": "남아메리카",
       "lat": -13.1631,
-      "lng": -72.5450,
+      "lng": -72.545,
       "scene_title": "구름이 낮게 깔린 가파른 높은 산맥과 초록빛 계단식 밭",
       "climate_hint": "해발 고도가 매우 높은 안데스 산악 지대라 공기가 서늘하고 맑아요."
     }

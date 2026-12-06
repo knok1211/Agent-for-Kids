@@ -1,5 +1,6 @@
 """Shared LangGraph state schema and Pydantic structured output models."""
 
+import operator
 from typing import Annotated, Literal, TypedDict
 
 from langgraph.graph.message import AnyMessage, add_messages
@@ -38,19 +39,27 @@ class QuizState(TypedDict):
     # 현재 문항 & 2가지 힌트 상태
     current_question: dict
     street_view_uri: str
-    street_view_lat: float
-    street_view_lng: float
-    street_view_heading: int
+    street_view_images: dict    # {"left": str, "front": str, "right": str}
     satellite_uri: str
     satellite_zoom_label: str
+    hint0_used: bool            # 맨 처음 힌트: 구글링 RAG 기반 역사·최근 이슈 힌트
+    hint0_text: str             # hint_0 텍스트
     hint1_used: bool            # 힌트 1: 시각적 힌트 (위성사진)
-    hint1_text: str             # 힌트 1 LLM 설명
-    hint2_used: bool            # 힌트 2: 텍스트 힌트 (수도 + 기후/특징)
-    hint2_text: str             # 힌트 2 LLM 설명
+    hint1_text: str             # 힌트 1 설명
+    hint2_used: bool            # 힌트 2: 통합 텍스트 힌트 (기후·지리 특징 + 이미지 세부 단서)
+    hint2_text: str             # 힌트 2 설명
 
-    # 04 & 05. 오답 영상 학습 & 완료 흐름
+    # 03-G. Reflection / Guardrail 루프 제어
+    reflection_count: int
+    guardrail_passed: bool
+    guardrail_critique: str
+
+    # 04. 병렬 오답 학습(Parallelization + operator.or_ Reducer) & 완료 흐름
+    remediation_bundle: Annotated[dict, operator.or_]
     phase: Literal["onboarding", "quiz", "video_lesson", "completed"]
     last_action: str
+    last_user_input: str
+    draft_reply: str
     last_feedback: str
     current_video: dict         # YouTube API 검색 결과 + LLM 학습 요약
     execution_logs: Annotated[list[str], add_or_reset]
@@ -59,46 +68,25 @@ class QuizState(TypedDict):
 # --- Structured Output Schemas (Pydantic) ---
 
 
-class GeneratedQuestion(BaseModel):
-    """Single dynamically generated country quiz question."""
-
-    country: str = Field(description="Correct country name in Korean (e.g., 대한민국, 프랑스, 브라질).")
-    aliases: list[str] = Field(description="Accepted Korean/English country name variants.")
-    capital: str = Field(description="Capital city of the country in Korean.")
-    continent: str = Field(description="Continent name in Korean (아시아, 유럽, 아프리카, 북아메리카, 남아메리카, 오세아니아).")
-    lat: float = Field(description="Latitude of an iconic outdoor Street View location matching the category.")
-    lng: float = Field(description="Longitude of an iconic outdoor Street View location matching the category.")
-    scene_title: str = Field(description="Short spoiler-free description of the street view scene.")
-    climate_hint: str = Field(description="Kid-friendly geographic/climate clue without revealing the country name.")
-
-
-class StageQuestionsPlan(BaseModel):
-    """Three country quiz questions generated for one stage."""
-
-    questions: list[GeneratedQuestion] = Field(
-        min_length=3,
-        max_length=3,
-        description="Exactly 3 distinct country questions for the requested category and stage.",
-    )
-
-
 class QuizDialogDecision(BaseModel):
     """LLM analysis of the child's conversational input during a quiz question."""
 
-    intent: Literal["guess_correct", "guess_wrong", "need_hint1", "need_hint2", "chat"] = Field(
+    intent: Literal["guess_correct", "guess_wrong", "ambiguous", "need_hint0", "need_hint1", "need_hint2", "chat"] = Field(
         description=(
-            "Classified intent: "
-            "'guess_correct' if the child named the correct country; "
-            "'guess_wrong' if the child explicitly guessed a different wrong country; "
-            "'need_hint1' if the child asks for a hint/map/continent/help and hint1 is not used yet; "
-            "'need_hint2' if the child asks for another hint/capital/climate or hint1 is already used; "
-            "'chat' for general questions or encouragement without guessing a country."
+            "Classified intent based strictly on what the child asked for: "
+            "'guess_correct' if the child clearly named the correct country, city, OR landmark/building name; "
+            "'guess_wrong' if the child clearly and unambiguously guessed a single different wrong place; "
+            "'ambiguous' if the guess is vague or ambiguous (e.g., continent only, multiple candidates, unclear typo/hesitation) so we should ask the child to say it more clearly; "
+            "'need_hint0' if the child asks for historical facts, cultural story, recent news/issues, or a general first background hint; "
+            "'need_hint1' if the child specifically asks for a satellite map, continent, or location hint; "
+            "'need_hint2' if the child specifically asks for climate, weather, or visual image details (buildings/roads/signs/nature); "
+            "'chat' for general questions or encouragement without guessing."
         )
     )
     reply_message: str = Field(
         description=(
-            "Warm, age-appropriate Korean response. Never reveal the target country name unless intent is 'guess_correct'. "
-            "When intent is 'need_hint2', include the capital city and climate/geographic clue."
+            "Warm, age-appropriate Korean response. Never reveal the answer unless intent is 'guess_correct'. "
+            "Never mention the capital city in hints. Provide ONLY the hint type the user requested."
         )
     )
 
@@ -111,3 +99,19 @@ class VideoSummaryPlan(BaseModel):
         max_length=3,
         description="2-3 easy-to-remember bullet points for the child.",
     )
+
+
+class StudyCardPlan(BaseModel):
+    """LLM-generated concise geography review card for parallel wrong-answer remediation."""
+
+    card_title: str = Field(description="Catchy Korean title for the review card.")
+    key_fact: str = Field(description="One easy-to-remember geographic/cultural takeaway for the child.")
+
+
+class GuardrailResult(BaseModel):
+    """LLM safety, age-appropriateness, and spoiler check result for tutor replies."""
+
+    is_safe: bool = Field(description="True if free of profanity, harmful/inappropriate content, and age-appropriate.")
+    has_spoiler: bool = Field(description="True if the target country, city, landmark, or capital is leaked.")
+    sanitized_reply: str = Field(description="Safe, spoiler-free Korean reply if either check failed; otherwise empty.")
+    reason: str = Field(default="", description="Short reason for the guardrail decision.")

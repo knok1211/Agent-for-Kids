@@ -3,12 +3,12 @@
 import uuid
 
 import streamlit as st
-import streamlit.components.v1 as components
+# import streamlit.components.v1 as components  # [Google Maps JS API 주석 처리]
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 
 from graph import graph
-from nodes import _get_google_cloud_api_key
+# from nodes import _get_google_cloud_api_key  # [Google Maps API 주석 처리]
 from state import CATEGORIES
 
 CATEGORY_ICONS: dict[str, str] = {
@@ -20,9 +20,16 @@ CATEGORY_ICONS: dict[str, str] = {
 NODE_LABELS: dict[str, str] = {
     "onboarding": "🪪 탐험가 등록 완료",
     "load_stage": "📚 문제 은행에서 단계별 3문항 로드 완료",
-    "prepare_question": "🌍 Google 로드뷰 & 나이별 위성사진 로드 완료",
-    "quiz_hitl": "🕵️ 힌트 생성 / LLM 정답 판별 완료",
-    "video_lesson": "📺 YouTube 학습 영상 시청 완료",
+    "prepare_question": "🌍 mock_data 거리뷰 & 위성사진 로드 완료",
+    "quiz_hitl": "🕵️ 대화 의도 분석 / 정답 판별 완료",
+    "hint0_rag": "📚 구글링 RAG 역사·최근 이슈 힌트 생성 완료",
+    "rag_tools": "🔎 구글링 RAG 도구(ToolNode) 검색 완료",
+    "hint1_satellite": "🛰️ 위성사진 힌트 준비 완료",
+    "hint2_image": "📝 기후·이미지 세부 단서 힌트 정제 완료",
+    "guardrail": "🛡️ 어린이 안전성·스포일러 가드레일 검수 완료",
+    "wrong_youtube": "📺 [병렬] YouTube 학습 영상 검색 완료",
+    "wrong_study_card": "🃏 [병렬] 핵심 지리 복습 카드 생성 완료",
+    "video_lesson": "🎬 오답 학습 영상 & 복습 카드 준비 완료",
     "advance_question": "➡️ 다음 단계/재도전 여부 확인 완료",
     "complete": "🏆 탐험 완료 처리",
 }
@@ -193,52 +200,80 @@ elif ptype == "quiz":
     left_col, right_col = st.columns([1.15, 1.0], gap="large")
 
     with left_col:
-        st.subheader("📷 거리 로드뷰 (마우스로 드래그해 둘러보세요!)")
-        sv_lat = state.get("street_view_lat")
-        sv_lng = state.get("street_view_lng")
-        maps_key = _get_google_cloud_api_key()
-        if maps_key and sv_lat is not None and sv_lng is not None:
-            panorama_html = f"""
-            <div id="pano" style="width:100%; height:380px; border-radius:12px; overflow:hidden; background:#0f172a;"></div>
-            <img id="pano-fallback" src="{state.get('street_view_uri', '')}" style="display:none; width:100%; border-radius:12px;" />
-            <script>
-              function showFallback() {{
-                document.getElementById('pano').style.display = 'none';
-                document.getElementById('pano-fallback').style.display = 'block';
-              }}
-              window.gm_authFailure = showFallback;
-              function initPano() {{
-                try {{
-                  new google.maps.StreetViewPanorama(document.getElementById('pano'), {{
-                    position: {{ lat: {float(sv_lat)}, lng: {float(sv_lng)} }},
-                    pov: {{ heading: {int(state.get('street_view_heading', 0))}, pitch: 5 }},
-                    zoom: 1,
-                    addressControl: false,
-                    showRoadLinks: true,
-                    panControl: true,
-                    zoomControl: true,
-                    fullscreenControl: true
-                  }});
-                }} catch (e) {{
-                  showFallback();
-                }}
-              }}
-            </script>
-            <script async defer src="https://maps.googleapis.com/maps/api/js?key={maps_key}&callback=initPano" onerror="showFallback()"></script>
-            """
-            components.html(panorama_html, height=390)
-        else:
-            st.image(state["street_view_uri"], use_container_width=True)
+        st.subheader("📷 거리 로드뷰 (좌·우 버튼으로 둘러보세요!)")
 
-        # 대화 분석 결과 힌트가 제공되면 자동으로 시각/텍스트 힌트 카드 표시
+        # --- [Google Maps JS API StreetViewPanorama 주석 처리] ---
+        # sv_lat = state.get("street_view_lat")
+        # sv_lng = state.get("street_view_lng")
+        # maps_key = _get_google_cloud_api_key()
+        # if maps_key and sv_lat is not None and sv_lng is not None:
+        #     panorama_html = f"""
+        #     <div id="pano" style="width:100%; height:380px; border-radius:12px; overflow:hidden; background:#0f172a;"></div>
+        #     <img id="pano-fallback" src="{state.get('street_view_uri', '')}" style="display:none; width:100%; border-radius:12px;" />
+        #     <script>
+        #       function showFallback() {{
+        #         document.getElementById('pano').style.display = 'none';
+        #         document.getElementById('pano-fallback').style.display = 'block';
+        #       }}
+        #       window.gm_authFailure = showFallback;
+        #       function initPano() {{
+        #         try {{
+        #           new google.maps.StreetViewPanorama(document.getElementById('pano'), {{
+        #             position: {{ lat: {float(sv_lat)}, lng: {float(sv_lng)} }},
+        #             pov: {{ heading: {int(state.get('street_view_heading', 0))}, pitch: 5 }},
+        #             zoom: 1,
+        #             addressControl: false,
+        #             showRoadLinks: true,
+        #             panControl: true,
+        #             zoomControl: true,
+        #             fullscreenControl: true
+        #           }});
+        #         }} catch (e) {{
+        #           showFallback();
+        #         }}
+        #       }}
+        #     </script>
+        #     <script async defer src="https://maps.googleapis.com/maps/api/js?key={maps_key}&callback=initPano" onerror="showFallback()"></script>
+        #     """
+        #     components.html(panorama_html, height=390)
+        # else:
+        #     st.image(state["street_view_uri"], use_container_width=True)
+
+        q_id = (state.get("current_question") or {}).get("id", "")
+        if st.session_state.get("sv_question_id") != q_id:
+            st.session_state.sv_question_id = q_id
+            st.session_state.sv_view = "front"
+
+        sv_images = state.get("street_view_images") or {}
+        current_view = st.session_state.get("sv_view", "front")
+        view_labels = {"left": "왼쪽 시점", "front": "정면 시점", "right": "오른쪽 시점"}
+        img_path = sv_images.get(current_view) or state.get("street_view_uri")
+        if img_path:
+            st.image(img_path, caption=f"현재 시점: {view_labels.get(current_view, '정면')}", use_container_width=True)
+
+        v1, v2, v3 = st.columns(3)
+        if v1.button("⬅️ 왼쪽 보기", type="primary" if current_view == "left" else "secondary", use_container_width=True):
+            st.session_state.sv_view = "left"
+            st.rerun()
+        if v2.button("⬆️ 정면 보기", type="primary" if current_view == "front" else "secondary", use_container_width=True):
+            st.session_state.sv_view = "front"
+            st.rerun()
+        if v3.button("➡️ 오른쪽 보기", type="primary" if current_view == "right" else "secondary", use_container_width=True):
+            st.session_state.sv_view = "right"
+            st.rerun()
+
+        # 대화 분석 결과 사용자가 요청한 힌트만 선택적으로 표시
+        if state.get("hint0_used"):
+            st.info(f"📚 **역사 & 최근 이슈 힌트 (구글링 RAG)**\n\n{state.get('hint0_text', '')}")
+
         if state.get("hint1_used"):
-            st.success(f"🛰️ **힌트 1 (위성사진)** — {state.get('satellite_zoom_label', '')}")
+            st.success(f"🛰️ **위성사진 힌트** — {state.get('satellite_zoom_label', '')}")
             st.image(state["satellite_uri"], use_container_width=True)
             if state.get("hint1_text"):
                 st.write(state["hint1_text"])
 
         if state.get("hint2_used"):
-            st.warning(f"📝 **힌트 2 (수도 & 기후 특징)**\n\n{state.get('hint2_text', '')}")
+            st.warning(f"📝 **기후 & 이미지 세부 단서 힌트**\n\n{state.get('hint2_text', '')}")
 
     with right_col:
         st.subheader("💬 지리 튜터 대화창")
@@ -249,7 +284,7 @@ elif ptype == "quiz":
                 with st.chat_message(role):
                     st.markdown(msg.content)
 
-        user_msg = st.chat_input("나라 이름을 맞히거나 '어려워요', '힌트 주세요'처럼 편하게 말해 보세요!")
+        user_msg = st.chat_input("나라·도시·건물명 중 하나를 맞히거나 원하는 힌트('역사나 최근 이야기 알려줘', '위성사진 보여줘', '기후나 사진 모습 설명해줘')를 말해 보세요!")
         if user_msg:
             with chat_box:
                 with st.chat_message("user"):
@@ -276,7 +311,10 @@ elif ptype == "video_lesson":
         st.caption(f"채널: {video.get('channel', 'YouTube')} | [YouTube에서 보기]({video.get('url', '')})")
 
     with info_col:
-        st.info(f"🌍 **이 나라는 `{question.get('country')}`이에요!** (수도: {question.get('capital')})")
+        st.info(f"🌍 **이 나라는 `{question.get('country')}`이에요!**")
+        study_card = video.get("study_card") or pending.get("study_card") or {}
+        if study_card.get("title"):
+            st.success(f"🃏 **{study_card['title']}**\n\n{study_card.get('key_fact', '')}")
         st.write("**핵심 학습 포인트:**")
         for pt in video.get("study_points") or []:
             st.write(f"- {pt}")

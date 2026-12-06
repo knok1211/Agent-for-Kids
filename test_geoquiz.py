@@ -1,9 +1,9 @@
-"""Automated workflow tests for the conversational 3-stage Kids Country Street-View Quiz."""
+"""Automated workflow tests for the conversational 3-stage Kids Country Quiz (mock_data + selective hints + LLM)."""
 
 import json
-import os
 import uuid
 from pathlib import Path
+from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
@@ -11,7 +11,9 @@ import nodes
 from graph import build_graph
 from state import (
     CATEGORIES,
+    GuardrailResult,
     QuizDialogDecision,
+    StudyCardPlan,
     VideoSummaryPlan,
 )
 
@@ -23,40 +25,82 @@ class FakeStructuredLLM:
     def invoke(self, messages, *args, **kwargs):
         if self.schema is QuizDialogDecision:
             sys_text = str(messages[0].content)
+            if "실시간 구글링 RAG 자료" in sys_text:
+                return QuizDialogDecision(
+                    intent="need_hint0",
+                    reply_message="구글링 RAG로 정제한 역사·최신 이슈 힌트예요!",
+                )
             user_line = str(messages[-1].content).split("아이의 새 입력:")[-1].strip()
-            expected = sys_text.split("현재 문제 정답 나라:")[1].split("(")[0].strip()
+            aliases_part = sys_text.split("허용 정답 목록(나라·도시·건물명):")[1].split("\n")[0].strip()
+            aliases = json.loads(aliases_part.replace("'", '"'))
 
-            if "힌트" in user_line or "어려워" in user_line:
-                if "힌트1(위성사진) 제공됨: False" in sys_text:
-                    return QuizDialogDecision(
-                        intent="need_hint1",
-                        reply_message="위성사진을 함께 볼까요? 어느 대륙인지 찾아보세요!",
-                    )
+            if "위성" in user_line or "지도" in user_line:
+                return QuizDialogDecision(
+                    intent="need_hint1",
+                    reply_message="위성사진을 함께 볼까요?",
+                )
+            if "기후" in user_line or "날씨" in user_line or "사진" in user_line:
                 return QuizDialogDecision(
                     intent="need_hint2",
-                    reply_message="수도 이름과 기후 특징 힌트를 드릴게요!",
+                    reply_message="기후와 사진 속 세부 단서를 정제한 힌트예요!",
                 )
-            if "?" in user_line and expected not in user_line:
+            if "역사" in user_line or "이슈" in user_line or "힌트" in user_line or "어려워" in user_line:
+                return QuizDialogDecision(
+                    intent="need_hint0",
+                    reply_message="역사와 최근 흥미로운 이야기 힌트예요!",
+                )
+            if "아니면" in user_line or "인가" in user_line or "같아" in user_line:
+                return QuizDialogDecision(
+                    intent="ambiguous",
+                    reply_message="조금 애매해요! 나라, 도시, 건물명 중 하나로 다시 말해줄래요?",
+                )
+            if "?" in user_line and not any(a in user_line for a in aliases):
                 return QuizDialogDecision(
                     intent="chat",
                     reply_message="좋은 질문이에요! 주변 건물과 나무를 살펴보세요.",
                 )
-            if expected == user_line:
+            if any(a.lower() == user_line.lower() for a in aliases):
                 return QuizDialogDecision(intent="guess_correct", reply_message="정답이에요!")
             return QuizDialogDecision(intent="guess_wrong", reply_message="아쉬워요! 영상을 보고 다시 도전해요.")
 
         if self.schema is VideoSummaryPlan:
             return VideoSummaryPlan(study_points=["핵심 지리 포인트 1", "핵심 지리 포인트 2"])
 
+        if self.schema is StudyCardPlan:
+            return StudyCardPlan(
+                card_title="핵심 지리 복습 카드",
+                key_fact="이 지역의 독특한 기후와 자연환경을 기억해 보세요!",
+            )
+
+        if self.schema is GuardrailResult:
+            return GuardrailResult(is_safe=True, has_spoiler=False, sanitized_reply="", reason="OK")
+
         raise ValueError(f"Unexpected schema: {self.schema}")
+
+
+class FakeBoundToolLLM:
+    def invoke(self, messages, *args, **kwargs):
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": "google_rag_search_tool",
+                    "args": {"country": "대한민국", "landmark": "성산일출봉"},
+                    "id": "call_rag_001",
+                }
+            ],
+        )
 
 
 class FakeLLM:
     def with_structured_output(self, schema):
         return FakeStructuredLLM(schema)
 
+    def bind_tools(self, tools):
+        return FakeBoundToolLLM()
 
-def test_quiz_bank_structure():
+
+def test_quiz_bank_and_mock_data():
     bank_path = Path(__file__).with_name("quiz_bank.json")
     with bank_path.open("r", encoding="utf-8") as f:
         bank = json.load(f)
@@ -71,43 +115,23 @@ def test_quiz_bank_structure():
         total += len(items)
     assert total == 27
 
-
-def test_satellite_zoom_by_age():
-    os.environ["GOOGLE_MAPS_API_KEY"] = "test_key"
-    orig_urlopen = nodes.urllib.request.urlopen
-
-    class _DummyResp:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return False
-
-    nodes.urllib.request.urlopen = lambda req, timeout=10: _DummyResp()
-    try:
-        url_young, lbl_young = nodes.fetch_satellite_image(37.5, 127.0, "아시아", age=6)
-        url_mid, lbl_mid = nodes.fetch_satellite_image(37.5, 127.0, "아시아", age=9)
-        url_old, lbl_old = nodes.fetch_satellite_image(37.5, 127.0, "아시아", age=12)
-    finally:
-        nodes.urllib.request.urlopen = orig_urlopen
-
-    assert "zoom=6" in url_young and "저학년" in lbl_young
-    assert "zoom=4" in url_mid and "중간" in lbl_mid
-    assert "zoom=3" in url_old and "고학년" in lbl_old
-    assert "maptype=satellite" in url_young
+    # Verify every question has valid mock_data image files and hint_0 first
+    mock_dir = Path(__file__).with_name("mock_data")
+    with (mock_dir / "manifest.json").open("r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    assert len(manifest["questions"]) == 27
+    for entry in manifest["questions"]:
+        assert list(entry["hints"].keys())[0] == "hint_0", f"hint_0 not first in {entry['id']}"
+        assert entry["hints"]["hint_0"]["text"].strip(), f"Empty hint_0 in {entry['id']}"
+        assert "[이미지 세부 단서]" in entry["hints"]["hint_2"]["text"], f"Image details not merged into {entry['id']} hint_2"
+        assert "수도" not in entry["hints"]["hint_2"]["text"], f"Capital leaked in {entry['id']} hint_2"
+        for key in ("left", "front", "right", "satellite_hint"):
+            assert (mock_dir / entry["images"][key]).is_file(), f"Missing {entry['id']} {key}"
 
 
 def test_full_3stage_country_quiz_workflow():
     nodes.llm = FakeLLM()
-    nodes.fetch_street_view_image = lambda lat, lng, heading=0, fov=90: {
-        "image_url": f"https://maps.googleapis.com/maps/api/streetview?location={lat},{lng}",
-        "lat": lat,
-        "lng": lng,
-    }
-    nodes.fetch_satellite_image = lambda lat, lng, continent, age: (
-        f"https://maps.googleapis.com/maps/api/staticmap?center={lat},{lng}&zoom={6 if age <= 7 else 4}&maptype=satellite",
-        f"저학년 맞춤 확대 (zoom=6 · {continent})" if age <= 7 else f"중간 확대 (zoom=4 · {continent})",
-    )
+    nodes.retrieve_google_rag_context = lambda q: "[백과사전] 테스트 역사 정보\n[최근 구글 뉴스] 테스트 최신 이슈"
     nodes.search_educational_youtube = lambda country, category, climate_hint, age: {
         "title": f"{country} 어린이 지리 탐험",
         "video_id": "test123",
@@ -130,26 +154,42 @@ def test_full_3stage_country_quiz_workflow():
     assert state["current_stage"] == 1
     assert state["current_question"]["country"] == "대한민국"
 
-    # 3. Conversational hint detection (no buttons):
-    #    1st request -> hint1 (satellite), 2nd request -> hint2 (text), chat -> stays on quiz
-    g.invoke(Command(resume="어려워요, 힌트 주세요"), config)
-    assert g.get_state(config).values["hint1_used"] is True
-    assert g.get_state(config).values["hint1_text"]
+    # 3. Selective hints: ask ONLY for climate/image details -> hint2_used=True, hint0_used=False, hint1_used=False
+    g.invoke(Command(resume="기후랑 사진 설명해줘"), config)
+    state = g.get_state(config).values
+    assert state["hint2_used"] is True
+    assert state["hint0_used"] is False
+    assert state["hint1_used"] is False
 
-    g.invoke(Command(resume="하나 더 힌트 주세요"), config)
-    assert g.get_state(config).values["hint2_used"] is True
-    assert g.get_state(config).values["hint2_text"]
+    # Ask for history/recent issues (Google RAG hint_0) -> hint0_used=True, hint1_used still False
+    g.invoke(Command(resume="역사나 최근 이슈 알려줘"), config)
+    state = g.get_state(config).values
+    assert state["hint0_used"] is True
+    assert state["hint1_used"] is False
 
-    g.invoke(Command(resume="나무가 많나요?"), config)
-    assert g.get_state(config).values["last_action"] == "chat"
+    # Ask for satellite map (hint_1) -> hint1_used=True and lat/lng included
+    g.invoke(Command(resume="위성사진 보여줘"), config)
+    state = g.get_state(config).values
+    assert state["hint1_used"] is True
+    assert "위도" in state["hint1_text"] and "경도" in state["hint1_text"]
 
-    # 4. Stage 1 Q1 correct ('대한민국') -> Stage 1 Q2 ('일본')
-    g.invoke(Command(resume="대한민국"), config)
+    # Ambiguous guess -> asks to clarify, stays on Q1 without triggering wrong/video
+    res = g.invoke(Command(resume="한국 아니면 일본 같아"), config)
+    assert res["__interrupt__"][0].value["type"] == "quiz"
+    state = g.get_state(config).values
+    assert state["last_action"] == "ambiguous"
+    assert state["question_index"] == 0
+    assert state["wrong_queue"] == []
+
+    # 4. Stage 1 Q1 correct by landmark/region ('성산일출봉') -> Stage 1 Q2 ('일본')
+    g.invoke(Command(resume="성산일출봉"), config)
     assert g.get_state(config).values["question_index"] == 1
 
-    # 5. Stage 1 Q2 wrong -> YouTube video_lesson -> video_done -> Stage 1 Q3 ('캐나다')
+    # 5. Stage 1 Q2 wrong -> Parallel wrong_youtube + wrong_study_card -> video_lesson -> video_done -> Stage 1 Q3 ('캐나다')
     res = g.invoke(Command(resume="브라질"), config)
     assert res["__interrupt__"][0].value["type"] == "video_lesson"
+    assert res["__interrupt__"][0].value["study_card"]["title"] == "핵심 지리 복습 카드"
+    assert res["__interrupt__"][0].value["video"]["url"].startswith("https://")
     g.invoke(Command(resume={"action": "video_done"}), config)
     assert g.get_state(config).values["question_index"] == 2
 
@@ -187,10 +227,54 @@ def test_full_3stage_country_quiz_workflow():
     assert state["current_stage"] == 1
     assert state["total_solved"] == 0
 
-    print("ALL CONVERSATIONAL 27-QUESTION QUIZ TESTS PASSED!")
+    print("ALL SELECTIVE-HINT & MOCK_DATA WORKFLOW TESTS PASSED!")
+
+
+def test_guardrail_blocks_spoiler_and_profanity():
+    nodes.llm = FakeLLM()
+    q = {"country": "대한민국", "capital": "서울", "aliases": ["대한민국", "성산일출봉"]}
+
+    # 1. Spoiler leak triggers Reflection loopback when reflection_count < 2
+    res_reflect = nodes.guardrail_node(
+        {"current_question": q, "age": 8, "last_action": "hint0", "reflection_count": 0, "draft_reply": "이곳은 대한민국 성산일출봉 근처예요!"}
+    )
+    assert res_reflect["guardrail_passed"] is False
+    assert res_reflect["reflection_count"] == 1
+    assert res_reflect["guardrail_critique"]
+
+    # 2. At max reflection_count == 2, guardrail masks spoilers and passes safely
+    res_masked = nodes.guardrail_node(
+        {"current_question": q, "age": 8, "last_action": "hint0", "reflection_count": 2, "draft_reply": "이곳은 대한민국 성산일출봉 근처예요!"}
+    )
+    assert res_masked["guardrail_passed"] is True
+    assert "대한민국" not in res_masked["draft_reply"]
+    assert "성산일출봉" not in res_masked["draft_reply"]
+
+    # 3. LLM guardrail replaces unsafe/inappropriate reply
+    orig_with_structured = FakeLLM.with_structured_output
+
+    class _UnsafeFakeStructured:
+        def invoke(self, *args, **kwargs):
+            return GuardrailResult(
+                is_safe=False,
+                has_spoiler=False,
+                sanitized_reply="우리 함께 사진 속 건물과 자연 단서를 살펴보며 맞혀볼까요?",
+                reason="부적절한 표현 감지",
+            )
+
+    FakeLLM.with_structured_output = lambda self, schema: _UnsafeFakeStructured() if schema is GuardrailResult else orig_with_structured(self, schema)
+    try:
+        res_unsafe = nodes.guardrail_node(
+            {"current_question": q, "age": 8, "last_action": "chat", "reflection_count": 0, "draft_reply": "부적절한 표현 예시입니다."}
+        )
+        assert res_unsafe["guardrail_passed"] is True
+        assert "부적절한 표현" not in res_unsafe["draft_reply"]
+    finally:
+        FakeLLM.with_structured_output = orig_with_structured
+    print("GUARDRAIL & REFLECTION TESTS PASSED!")
 
 
 if __name__ == "__main__":
-    test_quiz_bank_structure()
-    test_satellite_zoom_by_age()
+    test_quiz_bank_and_mock_data()
+    test_guardrail_blocks_spoiler_and_profanity()
     test_full_3stage_country_quiz_workflow()

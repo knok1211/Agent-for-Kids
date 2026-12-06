@@ -9,12 +9,14 @@
 
 1. **사용자 맞춤형 온보딩**
    - 이름(닉네임) 직접 입력, 나이 버튼 선택(`5세 ~ 13세`), 관심사 카테고리 버튼 선택(`건물`, `교통시설`, `자연`).
-2. **문제 은행(`quiz_bank.json`) 기반 3단계 × 3문항 = 총 9문항 출제 (전체 27문제)**
-   - `건물`, `교통시설`, `자연` 3개 카테고리별로 1~3단계 난이도의 총 27문항이 `quiz_bank.json`에 저장되어 있으며, Google Maps JavaScript API (`StreetViewPanorama`)를 통해 마우스 드래그로 360° 회전 가능한 실시간 로드뷰를 제공합니다.
-3. **대화 분석 기반 자동 스캐폴딩 힌트 (버튼 없음)**
-   - 별도의 힌트 버튼 없이 아이가 대화창에 `"어려워요"`, `"힌트 주세요"`, `"어느 대륙인가요?"` 등을 입력하면 LLM(`QuizDialogDecision`)이 대화를 분석해 필요한 힌트를 자동으로 제공합니다.
-   - **힌트 1 (시각적 힌트)**: Google Maps Static API(`maptype=satellite`) 위성사진과 LLM 위치 설명을 제공하며, **나이에 따라 확대 범위가 자동 조절**됩니다 (`5~7세` zoom 6 / `8~10세` zoom 4 / `11~13세` zoom 3).
-   - **힌트 2 (텍스트 힌트)**: LLM이 해당 국가의 수도 이름과 기후·지리적 특징을 스포일러 없이 설명합니다.
+2. **문제 은행(`quiz_bank.json`) & 로컬 목업 이미지(`mock_data/`) 기반 3단계 × 3문항 = 총 9문항 출제 (전체 27문제)**
+   - `건물`, `교통시설`, `자연` 3개 카테고리별로 1~3단계 난이도의 총 27문항이 `quiz_bank.json`에 저장되어 있으며, `mock_data/`의 거리뷰(`left`, `front`, `right`)와 위성사진 힌트(`satellite_hint`) 이미지를 사용합니다. (기존 Google Maps API 호출부는 코드 내 주석 처리)
+3. **대화 분석 기반 선택적 스캐폴딩 힌트 & 유연한 정답 인정 (버튼 없음)**
+   - 별도의 힌트 버튼 없이 아이가 대화창에 원하는 힌트를 요청하면 LLM(`QuizDialogDecision`)이 대화를 분석해 **요청한 힌트만** 제공합니다.
+   - **역사·최근 이슈 힌트 (`hint_0`)**: 구글링 RAG(Wikipedia + Google News RSS + Gemini) 기반으로 역사적 사실과 최근 이슈를 정제해 제공합니다.
+   - **위성사진 힌트 (`hint_1`)**: `mock_data/` 위성사진과 대륙/지형 위치 설명을 제공합니다.
+   - **기후·이미지 세부 단서 힌트 (`hint_2`)**: 해당 지역의 기후·지리적 특징과 거리뷰 이미지 세부 관찰 단서를 통합해 제공합니다.
+   - **정답 기준**: 나라 이름, 도시 이름, 건물/장소명 세 가지 중 하나만 맞혀도 통과합니다.
 4. **LLM 유연한 정답 판별 & 오답 YouTube 학습 & 단계별 재도전**
    - LLM이 어린이 눈높이의 답안·오타를 유연하게 판별합니다.
    - 오답 시 YouTube Data API v3로 관련 어린이 지리 영상을 검색해 재생하고 자막을 요약해 주며, 해당 단계의 모든 문제를 푼 후 **틀렸던 문제를 다시 풀어야** 다음 단계로 진입합니다.
@@ -63,7 +65,7 @@ uv sync
 
 ```dotenv
 GOOGLE_API_KEY=your_google_ai_studio_key        # Google AI Studio 키 (Gemini LLM용)
-GOOGLE_MAPS_API_KEY=your_google_cloud_maps_key   # Google Cloud 키 (Maps JS + Street View Static + Maps Static용)
+(현재미사용)GOOGLE_MAPS_API_KEY=your_google_cloud_maps_key   # Google Cloud 키 (Maps JS + Street View Static + Maps Static용)
 YOUTUBE_API_KEY=                                 # 선택: 별도 YouTube 키가 없을 경우 비워두면 GOOGLE_MAPS_API_KEY 사용
 ```
 
