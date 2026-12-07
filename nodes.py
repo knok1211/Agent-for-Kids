@@ -165,6 +165,8 @@ def _log(msg: str) -> list[str]:
 
 MOCK_DATA_DIR = Path(__file__).with_name("mock_data")
 MOCK_MANIFEST_PATH = MOCK_DATA_DIR / "manifest.json"
+if not MOCK_MANIFEST_PATH.is_file():
+    MOCK_MANIFEST_PATH = MOCK_DATA_DIR / "buildings" / "manifest.json"
 
 
 def load_mock_entry(question_id: str) -> dict[str, Any]:

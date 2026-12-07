@@ -1,6 +1,9 @@
 """LangGraph workflow with ToolNode, Reflection Guardrail loop, and Parallel Remediation."""
 
+import logging
+import os
 import sqlite3
+import sys
 from pathlib import Path
 from typing import Literal
 
@@ -86,14 +89,32 @@ def route_after_complete(state: QuizState) -> Literal["load_stage", "__end__"]:
     return END
 
 
-def create_checkpointer(db_path: str | Path = "geoquiz_checkpoints.db"):
-    """Create a SqliteSaver checkpointer, falling back to InMemorySaver if unavailable."""
+def create_checkpointer(db_path: str | Path | None = None):
+    """Initialize checkpoint storage before exposing it to the graph."""
+    conn = None
     try:
         from langgraph.checkpoint.sqlite import SqliteSaver
 
+        if db_path is None:
+            if sys.platform == "darwin":
+                base = Path.home() / "Library" / "Application Support"
+            else:
+                base = Path(os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_DATA_HOME")
+                            or Path.home() / ".local" / "share")
+            directory = base / "GeoQuiz"
+            directory.mkdir(parents=True, exist_ok=True)
+            db_path = directory / "geoquiz_checkpoints.db"
+
         conn = sqlite3.connect(str(db_path), check_same_thread=False)
-        return SqliteSaver(conn)
-    except Exception:
+        saver = SqliteSaver(conn)
+        saver.setup()
+        return saver
+    except (ImportError, OSError, sqlite3.Error) as error:
+        if conn is not None:
+            conn.close()
+        logging.getLogger(__name__).warning(
+            "체크포인트 DB를 열 수 없어 메모리에 임시 저장합니다: %s", error
+        )
         return InMemorySaver()
 
 
