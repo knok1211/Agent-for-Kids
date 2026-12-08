@@ -43,6 +43,8 @@ def route_after_quiz_hitl(
         return "hint2_image"
     if action in ("chat", "ambiguous"):
         return "guardrail"
+    if action == "input_blocked":
+        return "quiz_hitl"
     if action == "correct":
         return "advance_question"
     return ["wrong_youtube", "wrong_study_card"]
@@ -155,6 +157,7 @@ def build_graph(checkpointer=None):
             "hint1_satellite": "hint1_satellite",
             "hint2_image": "hint2_image",
             "guardrail": "guardrail",
+            "quiz_hitl": "quiz_hitl",
             "advance_question": "advance_question",
             "wrong_youtube": "wrong_youtube",
             "wrong_study_card": "wrong_study_card",

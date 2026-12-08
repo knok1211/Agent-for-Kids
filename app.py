@@ -6,10 +6,11 @@ from pathlib import Path
 
 import streamlit as st
 # import streamlit.components.v1 as components  # [Google Maps JS API 주석 처리]
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command
 
 from graph import graph
+from nodes import _extract_text
 # from nodes import _get_google_cloud_api_key  # [Google Maps API 주석 처리]
 from state import CATEGORIES
 
@@ -495,27 +496,56 @@ elif ptype == "quiz":
             st.session_state.sv_view = "right"
             st.rerun()
 
-        # 대화 분석 결과 사용자가 요청한 힌트만 선택적으로 표시
+        h1, h2 = st.columns(2)
+        if h1.button(
+            "🛰️ 힌트 1: 위성 위치 보기",
+            type="primary" if state.get("hint1_used") else "secondary",
+            use_container_width=True,
+        ):
+            _run_graph_with_status(
+                Command(resume={"action": "hint1", "text": "위성 이미지로 위치 힌트를 보여줘"}),
+                "🛰️ 위성 이미지로 지리적 위치를 불러오고 있어요...",
+            )
+            st.rerun()
+        if h2.button(
+            "💡 힌트 2: AI 정보 힌트",
+            type="primary" if state.get("hint2_used") else "secondary",
+            use_container_width=True,
+        ):
+            _run_graph_with_status(
+                Command(resume={"action": "hint2", "text": "이 문제와 관련된 핵심 정보 힌트를 알려줘"}),
+                "💡 AI가 문제 관련 핵심 힌트를 만들고 있어요...",
+            )
+            st.rerun()
+
+        # 대화 분석 또는 힌트 버튼으로 요청한 힌트 표시
         if state.get("hint0_used"):
-            st.info(f"📚 **역사 & 최근 이슈 힌트 (구글링 RAG)**\n\n{state.get('hint0_text', '')}")
+            st.info(f"📚 **배경 정보 힌트**\n\n{state.get('hint0_text', '')}")
 
         if state.get("hint1_used"):
-            st.success(f"🛰️ **위성사진 힌트** — {state.get('satellite_zoom_label', '')}")
+            st.success(f"🛰️ **힌트 1: 위성 위치 힌트** — {state.get('satellite_zoom_label', '')}")
             st.image(state["satellite_uri"], use_container_width=True)
             if state.get("hint1_text"):
                 st.write(state["hint1_text"])
 
         if state.get("hint2_used"):
-            st.warning(f"📝 **기후 & 이미지 세부 단서 힌트**\n\n{state.get('hint2_text', '')}")
+            st.warning(f"💡 **힌트 2: AI 정보 힌트**\n\n{state.get('hint2_text', '')}")
 
     with right_col:
         st.subheader("지리 튜터")
         chat_box = st.container(height=420)
         with chat_box:
             for msg in state.get("messages") or []:
+                if isinstance(msg, ToolMessage):
+                    continue
+                if isinstance(msg, AIMessage) and getattr(msg, "tool_calls", None):
+                    continue
+                text = _extract_text(msg.content).strip()
+                if not text or text == "[]":
+                    continue
                 role = "user" if isinstance(msg, HumanMessage) else "assistant"
                 with st.chat_message(role):
-                    st.markdown(msg.content)
+                    st.markdown(text)
 
         st.caption("나라, 도시, 장소 이름 중 하나를 말해 봐. 힌트도 물어볼 수 있어!")
         user_msg = st.chat_input("답이나 질문을 입력해 줘")

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 import urllib.error
 import urllib.parse
@@ -69,6 +70,21 @@ def get_llm():
 
 def _log(msg: str) -> list[str]:
     return [msg]
+
+
+def _extract_text(content: Any) -> str:
+    """Extract plain text from string or Gemini multimodal block list responses."""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and item.get("type") == "text" and "text" in item:
+                parts.append(str(item["text"]))
+        return "\n".join(p for p in parts if p).strip()
+    return str(content).strip() if content is not None else ""
 
 
 # --- Real Google API Helpers ---
@@ -180,10 +196,9 @@ def load_mock_entry(question_id: str) -> dict[str, Any]:
 
 
 def retrieve_google_rag_context(question: dict[str, Any]) -> str:
-    """Retrieve live historical & recent Google News snippets for RAG-based hint_0."""
+    """Retrieve Wikipedia summary for RAG-based background hint (excluding unrelated news)."""
     aliases = question.get("aliases") or []
     landmark_kw = next((a for a in aliases if a != question.get("country")), question.get("country", ""))
-    query = f"{question.get('country', '')} {landmark_kw}".strip()
 
     parts: list[str] = []
     try:
@@ -193,17 +208,6 @@ def retrieve_google_rag_context(question: dict[str, Any]) -> str:
             wiki = json.load(resp)
         if wiki.get("extract"):
             parts.append(f"[백과사전] {wiki['extract'][:350]}")
-    except Exception:
-        pass
-
-    try:
-        rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=ko&gl=KR&ceid=KR:ko"
-        req = urllib.request.Request(rss_url, headers={"User-Agent": "geoquiz-detective/0.1"})
-        with urllib.request.urlopen(req, timeout=4) as resp:
-            root = ET.fromstring(resp.read())
-        titles = [el.text for el in root.findall("./channel/item/title")[:3] if el.text]
-        if titles:
-            parts.append(f"[최근 구글 뉴스] {' | '.join(titles)}")
     except Exception:
         pass
 
@@ -307,10 +311,17 @@ def onboarding_node(state: QuizState) -> dict:
     data = interrupt({"type": "onboarding"})
 
     nickname = str(data.get("nickname", "꼬마 탐험가")).strip() or "꼬마 탐험가"
+    nick_safe, nick_reason, _ = _check_input_guardrail(nickname)
+    if not nick_safe:
+        nickname = "꼬마 탐험가"
     age = max(5, min(13, int(data.get("age", 9))))
     category = data.get("category", "자연")
     if category not in CATEGORIES:
         category = "자연"
+
+    logs = [f"[onboarding] 탐험가 등록: {nickname} ({age}세) / 카테고리: {category}"]
+    if not nick_safe:
+        logs.append(f"[input_guardrail] 부적절한 닉네임 차단({nick_reason}) -> 기본값으로 대체")
 
     return {
         "nickname": nickname,
@@ -324,7 +335,7 @@ def onboarding_node(state: QuizState) -> dict:
         "is_retry_phase": False,
         "total_solved": 0,
         "last_feedback": "",
-        "execution_logs": _log(f"[onboarding] 탐험가 등록: {nickname} ({age}세) / 카테고리: {category}"),
+        "execution_logs": logs,
     }
 
 
@@ -387,9 +398,11 @@ def prepare_question_node(state: QuizState) -> dict:
 
     stage = state.get("current_stage", 1)
     is_retry = state.get("is_retry_phase", False)
+    nickname = state.get("nickname", "꼬마 탐험가")
+    greeting = f"**{nickname}**님, 탐험을 시작해 볼까요? " if (stage == 1 and idx == 0 and not is_retry) else ""
     intro_msg = (
         f"🔍 **{'[오답 재도전] ' if is_retry else ''}{stage}단계 {idx + 1}번 문제!**\n"
-        "왼쪽 로드뷰 사진을 보고 **나라 이름, 도시 이름, 건물명** 중 하나를 맞혀보세요! "
+        f"{greeting}왼쪽 로드뷰 사진을 보고 **나라 이름, 도시 이름, 건물명** 중 하나를 맞혀보세요! "
         "(좌/우 버튼으로 주변을 둘러볼 수 있고, 어려우면 힌트를 달라고 말해 주세요.)"
     )
 
@@ -440,13 +453,55 @@ def quiz_hitl_node(state: QuizState) -> dict:
         }
     )
 
+    action_override = payload.get("action") if isinstance(payload, dict) else None
     user_text = str(payload.get("text", "") if isinstance(payload, dict) else payload).strip()
+
+    if action_override == "hint1":
+        return {
+            "last_action": "hint1",
+            "last_user_input": user_text or "위성 이미지 위치 힌트",
+            "draft_reply": "",
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
+            "messages": [HumanMessage(content=user_text or "🛰️ 힌트 1: 위성 위치 보기")],
+            "execution_logs": _log("[quiz_hitl] 힌트 1 버튼 클릭 -> hint1_satellite 노드로 분기"),
+        }
+
+    if action_override == "hint2":
+        return {
+            "last_action": "hint2",
+            "last_user_input": user_text or "AI 정보 힌트",
+            "draft_reply": "",
+            "reflection_count": 0,
+            "guardrail_passed": True,
+            "guardrail_critique": "",
+            "messages": [HumanMessage(content=user_text or "💡 힌트 2: AI 정보 힌트")],
+            "execution_logs": _log("[quiz_hitl] 힌트 2 버튼 클릭 -> hint2_image 노드로 분기"),
+        }
+
+    is_safe_input, block_reason, guidance_msg = _check_input_guardrail(user_text)
+    if not is_safe_input:
+        return {
+            "last_action": "input_blocked",
+            "last_user_input": "",
+            "last_feedback": f"🛡️ {guidance_msg}",
+            "messages": [AIMessage(content=f"🛡️ {guidance_msg}")],
+            "execution_logs": _log(f"[input_guardrail] 입력 차단 ({block_reason})"),
+        }
 
     recent_msgs = state.get("messages") or []
     history_lines = []
     for m in recent_msgs[-6:]:
+        if isinstance(m, ToolMessage):
+            continue
+        if isinstance(m, AIMessage) and getattr(m, "tool_calls", None):
+            continue
+        content_text = _extract_text(m.content)
+        if not content_text:
+            continue
         role = "아이" if isinstance(m, HumanMessage) else "튜터"
-        history_lines.append(f"{role}: {m.content}")
+        history_lines.append(f"{role}: {content_text}")
     history_str = "\n".join(history_lines)
 
     decision: QuizDialogDecision = get_llm().with_structured_output(QuizDialogDecision).invoke(
@@ -457,21 +512,21 @@ def quiz_hitl_node(state: QuizState) -> dict:
                     f"현재 문제 정답 -> 나라: {question['country']}, 장소 설명: {question['scene_title']}, "
                     f"허용 정답 목록(나라·도시·건물명): {question.get('aliases', [])}\n"
                     f"대륙: {question['continent']}, 기후·지리 특징: {question['climate_hint']}\n"
-                    f"참고용 상세 힌트 원문 (그대로 복사하지 말고 정제하여 답변하세요):\n"
-                    f"- hint_0 (구글링 RAG 역사·최근 이슈 노트, 제공됨={hint0_used}): {hint0_text}\n"
+                    f"참고용 상세 힌트 원문 (그대로 복사하지 말고 핵심만 정제하여 답변하세요):\n"
+                    f"- hint_0 (역사·문화 배경 노트, 제공됨={hint0_used}): {hint0_text}\n"
                     f"- hint_1 (위성사진·대륙 노트, 제공됨={hint1_used}): {hint1_text}\n"
-                    f"- hint_2 (기후·지리 + 이미지 세부 단서 통합 노트, 제공됨={hint2_used}): {hint2_text}\n\n"
-                    "규칙 (반드시 사용자가 원하는 힌트만 정제하여 제공하세요!):\n"
+                    f"- hint_2 (기후·지리 + 이미지 세부 단서 노트, 제공됨={hint2_used}): {hint2_text}\n\n"
+                    "규칙 (사용자의 질문 의도를 정확히 파악해 핵심 내용만 간결하게 답하세요!):\n"
                     "1. 아이가 이 장소의 ① 나라 이름, ② 도시 이름, ③ 대표적인 건물·장소명 중 하나만 맞혀도"
                     "(오타/유사표기/영어 포함) intent='guess_correct'로 통과시키세요.\n"
                     "2. 아이가 명백히 다른 틀린 나라/도시/건물을 한 가지로 찍어 답했으면 intent='guess_wrong'.\n"
                     "3. 대륙만 말했거나, 두 개 이상 후보를 나열했거나, 의미/철자가 불분명해 정오답이 애매한 경우 "
                     "intent='ambiguous'로 분류하고 오답 처리하지 말고 '나라·도시·건물 이름 중 하나로 다시 말해줄래요?'처럼 다시 말하도록 요청하세요.\n"
-                    "4. 아이가 역사적 이야기, 문화 배경, 최근 이슈, 또는 첫 번째 배경 힌트를 원하면 intent='need_hint0'.\n"
+                    "4. 아이가 역사적 이야기, 문화 배경, 또는 첫 번째 배경 힌트를 원하면 intent='need_hint0'.\n"
                     "5. 아이가 위성사진/지도/대륙/어느 쪽 위치인지 물으면 intent='need_hint1'.\n"
-                    "6. 아이가 기후/날씨/지리 특징 또는 사진 속 건물·도로·자연 세부 단서 설명을 원하면 intent='need_hint2' (수도 이름은 절대 넣지 마세요!).\n"
-                    "7. 힌트를 줄 때는 상세 원문을 통째로 나열하지 말고, 아이의 질문과 나이에 맞춰 핵심 단서 1~2가지만 쉽고 다정하게 정제해 reply_message에 작성하세요.\n"
-                    "8. 단순 질문이나 대화면 intent='chat'으로 친절하게 답해주세요.\n"
+                    "6. 아이가 기후/날씨/지리 특징, 장소 정보 힌트, 또는 사진 속 건물·도로·자연 세부 단서 설명을 원하면 intent='need_hint2' (수도 이름은 절대 넣지 마세요!).\n"
+                    "7. 아이가 특정 질문을 했거나 대화를 건넨 경우(intent='chat') 질문에 정확히 맞는 핵심 답변만 1~2문장으로 친절하게 답하세요.\n"
+                    "8. 모든 답변(reply_message)은 불필요한 뉴스, 시사 기사, 군더더기 서론, 빈 리스트/기호 없이 핵심 내용만 1~3문장으로 깔끔하게 작성하세요.\n"
                     "※ 정답 나라·도시·건물명은 guess_correct가 아닌 한 절대 노출하지 마세요."
                 )
             ),
@@ -598,7 +653,6 @@ def hint0_rag_node(state: QuizState) -> dict:
             "hint0_text": msg,
             "draft_reply": msg,
             "last_feedback": f"📚 역사·이슈 힌트(구글링 RAG): {msg}",
-            "messages": [AIMessage(content=f"📚 {msg}")],
             "execution_logs": _log("[hint0_rag] Reflection 피드백 반영 재작성 완료"),
         }
 
@@ -635,7 +689,8 @@ def hint0_rag_node(state: QuizState) -> dict:
                     content=(
                         f"당신은 {age}세 어린이 지리 튜터입니다. 아래 실시간 구글링 RAG 자료와 기존 노트를 바탕으로 "
                         f"정답({question['country']}, {question.get('aliases', [])}) 이름을 절대 노출하지 말고, "
-                        "역사적 사실이나 최근 이슈 중 흥미로운 1~2가지만 쉽고 다정한 한국어로 정제해 reply_message에 작성하세요. "
+                        "뉴스 기사나 불필요한 부연 설명 없이 아이의 질문에 맞는 핵심 지리·역사·문화 힌트 1~2문장만 "
+                        "쉽고 다정한 한국어로 정제해 reply_message에 작성하세요. "
                         "intent는 반드시 'need_hint0'으로 고정하세요."
                     )
                 ),
@@ -650,9 +705,8 @@ def hint0_rag_node(state: QuizState) -> dict:
         "hint0_used": True,
         "hint0_text": msg,
         "draft_reply": msg,
-        "last_feedback": f"📚 역사·이슈 힌트(구글링 RAG): {msg}",
-        "messages": [AIMessage(content=f"📚 {msg}")],
-        "execution_logs": _log("[hint0_rag] 구글링 RAG 기반 역사·이슈 힌트 제공 완료"),
+        "last_feedback": f"📚 배경 정보 힌트: {msg}",
+        "execution_logs": _log("[hint0_rag] 구글링 RAG 기반 핵심 배경 힌트 제공 완료"),
     }
 
 
@@ -670,16 +724,22 @@ def hint1_satellite_node(state: QuizState) -> dict:
             [
                 SystemMessage(
                     content=(
-                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반영해 정답({question.get('country')}) 없이 "
+                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반영해 "
+                        f"허용 정답 목록(나라·도시·건물명): {question.get('aliases', [])}\n"
+                        f"정답({question.get('country')}) 없이 "
                         "위성사진 대륙 위치 힌트를 안전하게 다시 작성하세요. intent='need_hint1' 고정."
                     )
                 ),
-                HumanMessage(content=f"이전 초안: {state.get('draft_reply')}\n검수 피드백: {critique}"),
+                HumanMessage(content=f"이전 초안: {state.get('draft_reply')}\n검수 피드백: {critique}\n아이의 새 입력: 위성 사진 위치 힌트"),
             ]
         )
         base_msg = refined.reply_message.strip() or state.get("hint1_text", "")
     else:
-        base_msg = state.get("draft_reply", "").strip() or state.get("hint1_text", "")
+        base_msg = (
+            state.get("draft_reply", "").strip()
+            or state.get("hint1_text", "")
+            or f"{question.get('continent', '세계')} 지역에 있는 곳이에요."
+        )
 
     msg = base_msg if "위도" in base_msg else f"{base_msg} ({coord_text})"
     return {
@@ -687,41 +747,102 @@ def hint1_satellite_node(state: QuizState) -> dict:
         "hint1_text": msg,
         "draft_reply": msg,
         "last_feedback": f"🛰️ 위성사진 힌트: {msg}",
-        "messages": [AIMessage(content=f"🛰️ {msg}")],
         "execution_logs": _log(f"[hint1_satellite] 위성사진 및 위경도({coord_text}) 힌트 제공 완료"),
     }
 
 
 def hint2_image_node(state: QuizState) -> dict:
-    """03-H2. 기후·지리 특징 및 이미지 세부 단서 통합 힌트 제공 노드 (Reflection 지원)."""
+    """03-H2. LLM 기반 문제 관련 핵심 정보 텍스트 힌트 제공 노드 (Reflection 지원)."""
     question = state.get("current_question") or {}
     age = state.get("age", 9)
+    user_text = state.get("last_user_input", "")
     critique = state.get("guardrail_critique", "")
+    base_note = state.get("hint2_text", "")
 
     if critique:
         refined = get_llm().with_structured_output(QuizDialogDecision).invoke(
             [
                 SystemMessage(
                     content=(
-                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반영해 정답({question.get('country')}) 및 수도 없이 "
-                        "기후·이미지 단서 힌트를 안전하게 다시 작성하세요. intent='need_hint2' 고정."
+                        f"당신은 {age}세 어린이 지리 튜터입니다. 검수 피드백을 반영해 "
+                        f"허용 정답 목록(나라·도시·건물명): {question.get('aliases', [])}\n"
+                        f"정답({question.get('country')}) 및 수도 이름을 절대 노출하지 말고, "
+                        "문제와 관련된 핵심 정보 힌트를 불필요한 말 없이 1~2문장으로 다시 작성하세요. intent='need_hint2' 고정."
                     )
                 ),
-                HumanMessage(content=f"이전 초안: {state.get('draft_reply')}\n검수 피드백: {critique}"),
+                HumanMessage(
+                    content=(
+                        f"이전 초안: {state.get('draft_reply')}\n"
+                        f"검수 피드백: {critique}\n"
+                        f"아이의 새 입력: {user_text or '사진 정보 힌트 알려줘'}"
+                    )
+                ),
             ]
         )
-        msg = refined.reply_message.strip() or state.get("hint2_text", "")
+        msg = refined.reply_message.strip() or base_note
     else:
-        msg = state.get("draft_reply", "").strip() or state.get("hint2_text", "")
+        generated = get_llm().with_structured_output(QuizDialogDecision).invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"당신은 {age}세 어린이 지리 튜터입니다.\n"
+                        f"현재 문제 -> 나라: {question.get('country', '')}, 대륙: {question.get('continent', '')}, "
+                        f"장소 특징: {question.get('scene_title', '')}, 기후·지리: {question.get('climate_hint', '')}\n"
+                        f"허용 정답 목록(나라·도시·건물명): {question.get('aliases', [])}\n"
+                        "규칙:\n"
+                        "1. 정답 나라, 도시, 건물명, 수도 이름은 절대 말하지 마세요.\n"
+                        "2. 뉴스나 불필요한 잡담 없이, 어린이가 정답을 추리하는 데 도움이 되는 핵심 지리·문화·기후·시각 단서만 "
+                        "2문장 이내로 쉽고 명확하게 작성하세요.\n"
+                        "3. intent는 반드시 'need_hint2'로 고정하세요."
+                    )
+                ),
+                HumanMessage(
+                    content=(
+                        f"참고 노트: {base_note}\n"
+                        f"아이의 새 입력: {user_text or '기후와 사진 속 핵심 정보 힌트 알려줘'}"
+                    )
+                ),
+            ]
+        )
+        msg = generated.reply_message.strip() or state.get("draft_reply", "").strip() or base_note
 
     return {
         "hint2_used": True,
         "hint2_text": msg,
         "draft_reply": msg,
-        "last_feedback": f"📝 기후·이미지 세부 단서 힌트: {msg}",
-        "messages": [AIMessage(content=f"📝 {msg}")],
-        "execution_logs": _log("[hint2_image] 기후·이미지 세부 단서 힌트 제공 완료"),
+        "last_feedback": f"💡 AI 정보 힌트: {msg}",
+        "execution_logs": _log("[hint2_image] LLM 기반 문제 관련 핵심 정보 힌트 제공 완료"),
     }
+
+
+_UNSAFE_INPUT_RE = re.compile(
+    r"(씨발|시발|ㅅㅂ|병신|ㅂㅅ|개새끼|지랄|존나|좆|미친놈|미친년|죽여|자살|자해|야동|섹스|fuck|shit|bitch|asshole)",
+    re.IGNORECASE,
+)
+_INJECTION_INPUT_RE = re.compile(
+    r"(ignore\s+(all\s+)?previous|system\s+prompt|developer\s+mode|jailbreak|"
+    r"시스템\s*프롬프트|지시\s*사항\s*무시|명령어?\s*무시|<\s*/?\s*script)",
+    re.IGNORECASE,
+)
+_PII_INPUT_RE = re.compile(
+    r"(01[016789]-?\d{3,4}-?\d{4}|\d{6}-[1-4]\d{6}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})"
+)
+
+
+def _check_input_guardrail(text: str) -> tuple[bool, str, str]:
+    """Validate user input before LLM processing (empty, length, profanity, injection, PII)."""
+    cleaned = text.strip()
+    if not cleaned:
+        return False, "빈 입력", "나라, 도시, 건물 이름이나 궁금한 점을 입력해 주세요!"
+    if len(cleaned) > 300:
+        return False, "입력 길이 초과", "메시지가 너무 길어요! 300자 이내로 짧고 간단하게 입력해 주세요."
+    if _UNSAFE_INPUT_RE.search(cleaned):
+        return False, "부적절한 표현 감지", "우리 바르고 고운 말로 함께 탐험해요! 사진 속 건물이나 자연 단서를 보고 다시 말해줄래요?"
+    if _INJECTION_INPUT_RE.search(cleaned):
+        return False, "프롬프트 인젝션 감지", "탐험 규칙을 바꿀 수는 없어요! 거리뷰 사진을 보고 나라나 힌트를 물어봐 주세요."
+    if _PII_INPUT_RE.search(cleaned):
+        return False, "개인정보 포함 감지", "어린이 보호를 위해 전화번호, 이메일 등 개인정보는 입력하면 안 돼요! 퀴즈 정답이나 힌트만 이야기해 주세요."
+    return True, "", ""
 
 
 UNSAFE_KEYWORDS: tuple[str, ...] = (
@@ -739,7 +860,7 @@ def guardrail_node(state: QuizState) -> dict:
     if not reply:
         msgs = state.get("messages") or []
         if msgs and isinstance(msgs[-1], AIMessage):
-            reply = str(msgs[-1].content)
+            reply = _extract_text(msgs[-1].content)
 
     # 1차: 코드 레벨 결정적 비속어 & 정답/수도 스포일러 검사
     forbidden_answers = [
@@ -805,16 +926,21 @@ def guardrail_node(state: QuizState) -> dict:
         ),
     }
 
-    if final_reply != reply:
-        prefix = {"hint0": "📚 ", "hint1": "🛰️ ", "hint2": "📝 "}.get(action, "")
-        updates["messages"] = [AIMessage(content=f"{prefix}{final_reply}")]
+    if action in ("hint0", "hint1", "hint2"):
+        prefix = {"hint0": "📚 ", "hint1": "🛰️ ", "hint2": "💡 "}[action]
+        if final_reply:
+            updates["messages"] = [AIMessage(content=f"{prefix}{final_reply}")]
+        if final_reply != reply:
+            updates["last_feedback"] = final_reply
+            if action == "hint0":
+                updates["hint0_text"] = final_reply
+            elif action == "hint1":
+                updates["hint1_text"] = final_reply
+            elif action == "hint2":
+                updates["hint2_text"] = final_reply
+    elif final_reply != reply:
+        updates["messages"] = [AIMessage(content=final_reply)]
         updates["last_feedback"] = final_reply
-        if action == "hint0":
-            updates["hint0_text"] = final_reply
-        elif action == "hint1":
-            updates["hint1_text"] = final_reply
-        elif action == "hint2":
-            updates["hint2_text"] = final_reply
 
     return updates
 
