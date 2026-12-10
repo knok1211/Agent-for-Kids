@@ -293,14 +293,16 @@ def _select_best_youtube_item(
     items: list[dict[str, Any]],
     country: str,
     aliases: list[str] | None = None,
+    category: str = "",
 ) -> tuple[dict[str, Any], int]:
-    """Score YouTube search results so country/landmark-specific videos beat generic continent intros."""
+    """Score YouTube results, prioritizing titles containing country, place, and building/category."""
     country_kw = country.strip().lower()
     alias_kws = [
         a.strip().lower()
         for a in (aliases or [])
         if a and len(a.strip()) >= 2 and a.strip().lower() != country_kw
     ]
+    cat_kw = category.strip().lower()
 
     best_item = items[0]
     best_score = -999
@@ -311,16 +313,33 @@ def _select_best_youtube_item(
 
         score = 0
         has_country_title = bool(country_kw and country_kw in title)
-        has_alias_title = any(kw in title for kw in alias_kws)
+        matched_aliases_title = [kw for kw in alias_kws if kw in title]
+        matched_aliases_desc = [kw for kw in alias_kws if kw in desc]
+        has_cat_title = bool(cat_kw and cat_kw in title)
+
         if has_country_title:
             score += 5
         elif country_kw and country_kw in desc:
             score += 2
-        if has_alias_title:
-            score += 4
-        elif any(kw in desc for kw in alias_kws):
+
+        if matched_aliases_title:
+            # Distinct non-country aliases (e.g. city/place + building/landmark) in title
+            score += 4 * min(2, len(matched_aliases_title))
+        elif matched_aliases_desc:
             score += 1
-        if "대륙" in title and not (has_country_title or has_alias_title):
+
+        if has_cat_title:
+            score += 2
+        elif cat_kw and cat_kw in desc:
+            score += 1
+
+        # Bonus when country + multiple place/building clues all appear in the title
+        if has_country_title and len(matched_aliases_title) >= 2:
+            score += 6
+        elif has_country_title and matched_aliases_title:
+            score += 3
+
+        if "대륙" in title and not (has_country_title or matched_aliases_title):
             score -= 3
 
         if score > best_score:
@@ -336,8 +355,9 @@ def _select_youtube_item_with_llm(
     age: int,
     aliases: list[str] | None = None,
 ) -> dict[str, Any] | None:
-    """Use LLM to vet YouTube candidate titles/descriptions for country relevance and kid safety."""
+    """Use LLM to vet YouTube candidate titles/descriptions for country/place/building relevance and kid safety."""
     landmark = _pick_landmark_keyword(country, aliases)
+    alias_list = ", ".join(dict.fromkeys(a.strip() for a in (aliases or []) if a and a.strip()))
     candidate_lines = []
     for idx, item in enumerate(items[:8]):
         snippet = item.get("snippet") or {}
@@ -352,12 +372,14 @@ def _select_youtube_item_with_llm(
                 SystemMessage(
                     content=(
                         f"당신은 {age}세 어린이 지리 교육 콘텐츠 검수관입니다.\n"
-                        f"목표 나라: {country}"
-                        + (f" (핵심 장소: {landmark})" if landmark else "")
-                        + f", 테마: {category}\n"
-                        "후보 영상 목록의 제목과 설명을 검수하여 아래 기준을 모두 만족하는 가장 좋은 영상 1개의 번호(selected_index)를 고르세요.\n"
-                        "1. 대륙 전체 소개나 엉뚱한 나라가 아니라, 목표 나라(또는 핵심 장소)를 직접 다루는 영상일 것.\n"
-                        "2. 어린이에게 유익하고 안전할 것 (자극적/폭력적/선정적/정치적/낚시성 제목 제외).\n"
+                        f"목표 나라(국명): {country}"
+                        + (f" | 핵심 장소: {landmark}" if landmark else "")
+                        + (f" | 관련 지명·건물명: [{alias_list}]" if alias_list else "")
+                        + f" | 카테고리: {category}\n"
+                        "후보 영상 목록의 제목·설명·카테고리를 검수하여 아래 기준을 만족하는 가장 좋은 영상 1개의 번호(selected_index)를 고르세요.\n"
+                        "1. [최우선] 제목과 설명/카테고리에 국명, 지명(도시), 건물·장소명이 모두(또는 가장 많이) 포함된 영상을 최우선으로 선택할 것.\n"
+                        "2. 대륙 전체 소개나 엉뚱한 나라가 아니라, 목표 나라와 해당 지명·건물을 직접 다루는 영상일 것.\n"
+                        "3. 어린이에게 유익하고 안전할 것 (자극적/폭력적/선정적/정치적/낚시성 제목 제외).\n"
                         "적합한 영상이 하나도 없으면 selected_index=-1을 반환하세요."
                     )
                 ),
@@ -369,6 +391,54 @@ def _select_youtube_item_with_llm(
         return None
     except Exception:
         return None
+
+
+def _filter_playable_youtube_items(
+    items: list[dict[str, Any]],
+    api_key: str,
+) -> list[dict[str, Any]]:
+    """Filter YouTube search items to those that are public, embeddable, and not blocked in KR."""
+    video_ids = [
+        it["id"]["videoId"]
+        for it in items
+        if (it.get("id") or {}).get("videoId")
+    ]
+    if not video_ids:
+        return []
+
+    params = urllib.parse.urlencode(
+        {
+            "part": "status,contentDetails",
+            "id": ",".join(video_ids),
+            "key": api_key,
+        }
+    )
+    url = f"https://www.googleapis.com/youtube/v3/videos?{params}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "geoquiz-detective/0.1"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.load(resp)
+    except Exception:
+        return items
+
+    playable_ids: set[str] = set()
+    for v in data.get("items") or []:
+        vid = v.get("id")
+        status = v.get("status") or {}
+        content_details = v.get("contentDetails") or {}
+        restriction = content_details.get("regionRestriction") or {}
+        blocked = restriction.get("blocked") or []
+        allowed = restriction.get("allowed")
+
+        is_public = status.get("privacyStatus", "public") in ("public", "unlisted")
+        is_embeddable = status.get("embeddable", True) is True
+        is_processed = status.get("uploadStatus", "processed") == "processed"
+        is_kr_allowed = ("KR" not in blocked) and (allowed is None or "KR" in allowed)
+
+        if vid and is_public and is_embeddable and is_processed and is_kr_allowed:
+            playable_ids.add(vid)
+
+    return [it for it in items if (it.get("id") or {}).get("videoId") in playable_ids]
 
 
 def search_educational_youtube(
@@ -401,6 +471,7 @@ def search_educational_youtube(
                 "part": "snippet",
                 "q": query,
                 "type": "video",
+                "videoEmbeddable": "true",
                 "maxResults": 8,
                 "safeSearch": "strict",
                 "relevanceLanguage": "ko",
@@ -413,6 +484,7 @@ def search_educational_youtube(
             data = json.load(resp)
 
         items = [it for it in (data.get("items") or []) if (it.get("id") or {}).get("videoId")]
+        items = _filter_playable_youtube_items(items, api_key)
         if not items:
             continue
 
@@ -421,7 +493,7 @@ def search_educational_youtube(
             best_item = llm_picked
             break
 
-        candidate, score = _select_best_youtube_item(items, country, aliases)
+        candidate, score = _select_best_youtube_item(items, country, aliases, category=category)
         if score > best_score:
             best_score = score
             best_item = candidate

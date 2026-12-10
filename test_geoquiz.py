@@ -325,11 +325,19 @@ def test_youtube_selection_and_age_satellite_zoom():
         "snippet": {"title": "호주 시드니 오페라하우스 알아보기", "description": "호주의 대표 건물"},
     }
 
+    india_all_three = {
+        "id": {"videoId": "ind002"},
+        "snippet": {"title": "인도 아그라 타지마할 건물 탐험", "description": "인도의 대표 건축물"},
+    }
+
     assert nodes._pick_landmark_keyword("인도", ["인도", "India", "타지마할"]) == "타지마할"
     chosen_in, score_in = nodes._select_best_youtube_item(
-        [generic_continent, india_specific], "인도", ["인도", "타지마할"]
+        [generic_continent, india_specific, india_all_three],
+        "인도",
+        ["인도", "아그라", "타지마할"],
+        category="건물",
     )
-    assert chosen_in["id"]["videoId"] == "ind001" and score_in >= 4
+    assert chosen_in["id"]["videoId"] == "ind002" and score_in >= 15
 
     chosen_au, score_au = nodes._select_best_youtube_item(
         [generic_continent, australia_specific], "호주", ["호주", "시드니 오페라하우스"]
@@ -342,6 +350,33 @@ def test_youtube_selection_and_age_satellite_zoom():
         [generic_continent, india_specific], "인도", "건물", 9, ["인도", "타지마할"]
     )
     assert vetted_in is not None and vetted_in["id"]["videoId"] == "ind001"
+
+    # 1-c. Playability filter excludes unembeddable / private / KR-blocked videos
+    class _FakeResp:
+        def __init__(self, payload):
+            self._payload = payload
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps(self._payload).encode("utf-8")
+
+    orig_urlopen = nodes.urllib.request.urlopen
+    nodes.urllib.request.urlopen = lambda req, timeout=10: _FakeResp(
+        {
+            "items": [
+                {"id": "cont001", "status": {"embeddable": False, "privacyStatus": "public", "uploadStatus": "processed"}, "contentDetails": {}},
+                {"id": "ind001", "status": {"embeddable": True, "privacyStatus": "public", "uploadStatus": "processed"}, "contentDetails": {"regionRestriction": {"blocked": ["KR"]}}},
+                {"id": "ind002", "status": {"embeddable": True, "privacyStatus": "public", "uploadStatus": "processed"}, "contentDetails": {}},
+            ]
+        }
+    )
+    try:
+        playable = nodes._filter_playable_youtube_items([generic_continent, india_specific, india_all_three], "fake-key")
+        assert [it["id"]["videoId"] for it in playable] == ["ind002"]
+    finally:
+        nodes.urllib.request.urlopen = orig_urlopen
 
     # 2. Age-based satellite zoom produces distinct image paths & labels for 5, 9, 13
     sat_sample = Path(__file__).with_name("mock_data") / "buildings" / "stage_2" / "bld_2_1" / "satellite_hint.jpg"
