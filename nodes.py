@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import tempfile
 from pathlib import Path
 import urllib.error
 import urllib.parse
@@ -22,6 +23,7 @@ from state import (
     QuizDialogDecision,
     QuizState,
     StudyCardPlan,
+    VideoSelectionPlan,
     VideoSummaryPlan,
 )
 
@@ -185,6 +187,45 @@ if not MOCK_MANIFEST_PATH.is_file():
     MOCK_MANIFEST_PATH = MOCK_DATA_DIR / "buildings" / "manifest.json"
 
 
+def build_age_zoomed_satellite_image(
+    sat_path: Path,
+    age: int,
+    question_id: str,
+    continent: str,
+    lat: float,
+    lng: float,
+) -> tuple[str, str]:
+    """Return an age-appropriate zoomed satellite image path and label from local mock_data."""
+    coord_suffix = f"{continent} (위도 {lat:.2f}°, 경도 {lng:.2f}°)"
+    if age <= 7:
+        tier, crop_ratio = "low", 0.45
+        zoom_label = f"저학년 맞춤 확대 (가까이 보기) · {coord_suffix}"
+    elif age <= 10:
+        tier, crop_ratio = "mid", 0.72
+        zoom_label = f"중간 범위 확대 · {coord_suffix}"
+    else:
+        return str(sat_path), f"고학년 도전 (전체 범위 보기) · {coord_suffix}"
+
+    cache_dir = Path(tempfile.gettempdir()) / "geoquiz_satellite_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cached_path = cache_dir / f"{question_id}_{tier}.jpg"
+
+    if not cached_path.is_file() or cached_path.stat().st_mtime < sat_path.stat().st_mtime:
+        from PIL import Image
+
+        with Image.open(sat_path) as img:
+            w, h = img.size
+            cw, ch = max(1, int(w * crop_ratio)), max(1, int(h * crop_ratio))
+            left = (w - cw) // 2
+            top = (h - ch) // 2
+            cropped = img.crop((left, top, left + cw, top + ch)).resize(
+                (w, h), Image.Resampling.LANCZOS
+            )
+            cropped.save(cached_path, format="JPEG", quality=92)
+
+    return str(cached_path), zoom_label
+
+
 def load_mock_entry(question_id: str) -> dict[str, Any]:
     """Load local mock images and hint metadata for a question ID from mock_data/manifest.json."""
     with MOCK_MANIFEST_PATH.open("r", encoding="utf-8") as f:
@@ -238,39 +279,157 @@ def _fetch_youtube_transcript(video_id: str) -> str:
         return ""
 
 
+def _pick_landmark_keyword(country: str, aliases: list[str] | None) -> str:
+    """Pick the most descriptive Korean landmark/city alias distinct from the country name."""
+    candidates = [
+        a.strip()
+        for a in (aliases or [])
+        if a and a.strip() != country and re.search(r"[가-힣]", a)
+    ]
+    return max(candidates, key=len) if candidates else ""
+
+
+def _select_best_youtube_item(
+    items: list[dict[str, Any]],
+    country: str,
+    aliases: list[str] | None = None,
+) -> tuple[dict[str, Any], int]:
+    """Score YouTube search results so country/landmark-specific videos beat generic continent intros."""
+    country_kw = country.strip().lower()
+    alias_kws = [
+        a.strip().lower()
+        for a in (aliases or [])
+        if a and len(a.strip()) >= 2 and a.strip().lower() != country_kw
+    ]
+
+    best_item = items[0]
+    best_score = -999
+    for item in items:
+        snippet = item.get("snippet") or {}
+        title = str(snippet.get("title", "")).lower()
+        desc = str(snippet.get("description", "")).lower()
+
+        score = 0
+        has_country_title = bool(country_kw and country_kw in title)
+        has_alias_title = any(kw in title for kw in alias_kws)
+        if has_country_title:
+            score += 5
+        elif country_kw and country_kw in desc:
+            score += 2
+        if has_alias_title:
+            score += 4
+        elif any(kw in desc for kw in alias_kws):
+            score += 1
+        if "대륙" in title and not (has_country_title or has_alias_title):
+            score -= 3
+
+        if score > best_score:
+            best_score = score
+            best_item = item
+    return best_item, best_score
+
+
+def _select_youtube_item_with_llm(
+    items: list[dict[str, Any]],
+    country: str,
+    category: str,
+    age: int,
+    aliases: list[str] | None = None,
+) -> dict[str, Any] | None:
+    """Use LLM to vet YouTube candidate titles/descriptions for country relevance and kid safety."""
+    landmark = _pick_landmark_keyword(country, aliases)
+    candidate_lines = []
+    for idx, item in enumerate(items[:8]):
+        snippet = item.get("snippet") or {}
+        title = str(snippet.get("title", "")).strip()
+        channel = str(snippet.get("channelTitle", "")).strip()
+        desc = str(snippet.get("description", "")).strip().replace("\n", " ")[:120]
+        candidate_lines.append(f"[{idx}] 제목: {title} | 채널: {channel} | 설명: {desc}")
+
+    try:
+        plan: VideoSelectionPlan = get_llm().with_structured_output(VideoSelectionPlan).invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"당신은 {age}세 어린이 지리 교육 콘텐츠 검수관입니다.\n"
+                        f"목표 나라: {country}"
+                        + (f" (핵심 장소: {landmark})" if landmark else "")
+                        + f", 테마: {category}\n"
+                        "후보 영상 목록의 제목과 설명을 검수하여 아래 기준을 모두 만족하는 가장 좋은 영상 1개의 번호(selected_index)를 고르세요.\n"
+                        "1. 대륙 전체 소개나 엉뚱한 나라가 아니라, 목표 나라(또는 핵심 장소)를 직접 다루는 영상일 것.\n"
+                        "2. 어린이에게 유익하고 안전할 것 (자극적/폭력적/선정적/정치적/낚시성 제목 제외).\n"
+                        "적합한 영상이 하나도 없으면 selected_index=-1을 반환하세요."
+                    )
+                ),
+                HumanMessage(content="후보 영상 목록:\n" + "\n".join(candidate_lines)),
+            ]
+        )
+        if 0 <= plan.selected_index < len(items[:8]):
+            return items[plan.selected_index]
+        return None
+    except Exception:
+        return None
+
+
 def search_educational_youtube(
     country: str,
     category: str,
     climate_hint: str,
     age: int,
+    aliases: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Search YouTube Data API v3 for a kid-friendly video and summarize study points with LLM."""
+    """Search YouTube Data API v3 for a country/landmark-specific kid-friendly video and summarize it."""
     api_key = os.getenv("YOUTUBE_API_KEY") or _get_google_cloud_api_key()
     if not api_key:
         raise ValueError("YOUTUBE_API_KEY (또는 GOOGLE_MAPS_API_KEY)가 .env에 설정되어 있지 않습니다.")
 
-    query = f"어린이 세계지리 {country} {category}".strip()
-    params = urllib.parse.urlencode(
-        {
-            "part": "snippet",
-            "q": query,
-            "type": "video",
-            "maxResults": 1,
-            "safeSearch": "strict",
-            "relevanceLanguage": "ko",
-            "key": api_key,
-        }
-    )
-    url = f"https://www.googleapis.com/youtube/v3/search?{params}"
-    req = urllib.request.Request(url, headers={"User-Agent": "geoquiz-detective/0.1"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        data = json.load(resp)
+    landmark = _pick_landmark_keyword(country, aliases)
+    queries: list[str] = []
+    if landmark:
+        queries.append(f"{country} {landmark} 어린이".strip())
+    queries.append(f"{country} {category} 어린이 지리".strip())
+    queries.append(f"{country} 여행 문화 어린이".strip())
 
-    items = data.get("items") or []
-    if not items:
-        raise RuntimeError(f"YouTube 검색 결과가 없습니다: '{query}'")
+    best_item: dict[str, Any] | None = None
+    best_score = -999
+    last_query = queries[0]
 
-    item = items[0]
+    for query in queries:
+        last_query = query
+        params = urllib.parse.urlencode(
+            {
+                "part": "snippet",
+                "q": query,
+                "type": "video",
+                "maxResults": 8,
+                "safeSearch": "strict",
+                "relevanceLanguage": "ko",
+                "key": api_key,
+            }
+        )
+        url = f"https://www.googleapis.com/youtube/v3/search?{params}"
+        req = urllib.request.Request(url, headers={"User-Agent": "geoquiz-detective/0.1"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.load(resp)
+
+        items = [it for it in (data.get("items") or []) if (it.get("id") or {}).get("videoId")]
+        if not items:
+            continue
+
+        llm_picked = _select_youtube_item_with_llm(items, country, category, age, aliases)
+        if llm_picked is not None:
+            best_item = llm_picked
+            break
+
+        candidate, score = _select_best_youtube_item(items, country, aliases)
+        if score > best_score:
+            best_score = score
+            best_item = candidate
+
+    if best_item is None:
+        raise RuntimeError(f"YouTube 검색 결과가 없습니다: '{last_query}'")
+
+    item = best_item
     video_id = item["id"]["videoId"]
     snippet = item["snippet"]
     transcript_text = _fetch_youtube_transcript(video_id)
@@ -391,10 +550,18 @@ def prepare_question_node(state: QuizState) -> dict:
         "right": str(MOCK_DATA_DIR / imgs["right"]),
     }
     sat_rel = mock_entry.get("hints", {}).get("hint_1", {}).get("image") or imgs["satellite_hint"]
-    sat_uri = str(MOCK_DATA_DIR / sat_rel)
+    sat_path = MOCK_DATA_DIR / sat_rel
+    age = int(state.get("age", 9))
     lat = float(question.get("lat", 0.0))
     lng = float(question.get("lng", 0.0))
-    zoom_label = f"위성사진 힌트 · {question.get('continent', '')} (위도 {lat:.2f}°, 경도 {lng:.2f}°)"
+    sat_uri, zoom_label = build_age_zoomed_satellite_image(
+        sat_path=sat_path,
+        age=age,
+        question_id=question["id"],
+        continent=question.get("continent", ""),
+        lat=lat,
+        lng=lng,
+    )
 
     stage = state.get("current_stage", 1)
     is_retry = state.get("is_retry_phase", False)
@@ -956,6 +1123,7 @@ def wrong_youtube_node(state: QuizState) -> dict:
         category=category,
         climate_hint=question["climate_hint"],
         age=age,
+        aliases=question.get("aliases") or [],
     )
     return {
         "remediation_bundle": {"video": video},

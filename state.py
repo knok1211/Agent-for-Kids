@@ -91,6 +91,15 @@ class QuizDialogDecision(BaseModel):
     )
 
 
+class VideoSelectionPlan(BaseModel):
+    """LLM vetting result picking the most relevant, kid-safe YouTube video from candidates."""
+
+    selected_index: int = Field(
+        description="0-based index of the best candidate video, or -1 if none are suitable."
+    )
+    reason: str = Field(default="", description="Short Korean reason for the selection or rejection.")
+
+
 class VideoSummaryPlan(BaseModel):
     """LLM-generated study summary connecting the YouTube video to the country's geography."""
 

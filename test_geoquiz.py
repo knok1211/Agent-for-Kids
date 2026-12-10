@@ -14,6 +14,7 @@ from state import (
     GuardrailResult,
     QuizDialogDecision,
     StudyCardPlan,
+    VideoSelectionPlan,
     VideoSummaryPlan,
 )
 
@@ -62,6 +63,13 @@ class FakeStructuredLLM:
             if any(a.lower() == user_line.lower() for a in aliases):
                 return QuizDialogDecision(intent="guess_correct", reply_message="정답이에요!")
             return QuizDialogDecision(intent="guess_wrong", reply_message="아쉬워요! 영상을 보고 다시 도전해요.")
+
+        if self.schema is VideoSelectionPlan:
+            user_text = str(messages[-1].content)
+            for idx, line in enumerate(user_text.splitlines()[1:]):
+                if "인도" in line or "타지마할" in line or "호주" in line or "오페라하우스" in line:
+                    return VideoSelectionPlan(selected_index=idx, reason="목표 나라와 직접 관련됨")
+            return VideoSelectionPlan(selected_index=0, reason="기본 선택")
 
         if self.schema is VideoSummaryPlan:
             return VideoSummaryPlan(study_points=["핵심 지리 포인트 1", "핵심 지리 포인트 2"])
@@ -132,7 +140,7 @@ def test_quiz_bank_and_mock_data():
 def test_full_3stage_country_quiz_workflow():
     nodes.llm = FakeLLM()
     nodes.retrieve_google_rag_context = lambda q: "[백과사전] 테스트 역사 정보\n[최근 구글 뉴스] 테스트 최신 이슈"
-    nodes.search_educational_youtube = lambda country, category, climate_hint, age: {
+    nodes.search_educational_youtube = lambda country, category, climate_hint, age, aliases=None: {
         "title": f"{country} 어린이 지리 탐험",
         "video_id": "test123",
         "url": "https://www.youtube.com/watch?v=test123",
@@ -302,8 +310,54 @@ def test_input_guardrail():
     print("INPUT GUARDRAIL TESTS PASSED!")
 
 
+def test_youtube_selection_and_age_satellite_zoom():
+    # 1. YouTube selection prefers country/landmark video over generic continent intro
+    generic_continent = {
+        "id": {"videoId": "cont001"},
+        "snippet": {"title": "어린이 세계지리 아시아와 오세아니아 대륙 탐험", "description": "여러 대륙 소개"},
+    }
+    india_specific = {
+        "id": {"videoId": "ind001"},
+        "snippet": {"title": "인도 타지마할 어린이 역사 여행", "description": "인도의 아름다운 건축물"},
+    }
+    australia_specific = {
+        "id": {"videoId": "aus001"},
+        "snippet": {"title": "호주 시드니 오페라하우스 알아보기", "description": "호주의 대표 건물"},
+    }
+
+    assert nodes._pick_landmark_keyword("인도", ["인도", "India", "타지마할"]) == "타지마할"
+    chosen_in, score_in = nodes._select_best_youtube_item(
+        [generic_continent, india_specific], "인도", ["인도", "타지마할"]
+    )
+    assert chosen_in["id"]["videoId"] == "ind001" and score_in >= 4
+
+    chosen_au, score_au = nodes._select_best_youtube_item(
+        [generic_continent, australia_specific], "호주", ["호주", "시드니 오페라하우스"]
+    )
+    assert chosen_au["id"]["videoId"] == "aus001" and score_au >= 4
+
+    # 1-b. LLM video title vetting picks country-specific video and skips generic continent intro
+    nodes.llm = FakeLLM()
+    vetted_in = nodes._select_youtube_item_with_llm(
+        [generic_continent, india_specific], "인도", "건물", 9, ["인도", "타지마할"]
+    )
+    assert vetted_in is not None and vetted_in["id"]["videoId"] == "ind001"
+
+    # 2. Age-based satellite zoom produces distinct image paths & labels for 5, 9, 13
+    sat_sample = Path(__file__).with_name("mock_data") / "buildings" / "stage_2" / "bld_2_1" / "satellite_hint.jpg"
+    uri_5, label_5 = nodes.build_age_zoomed_satellite_image(sat_sample, 5, "bld_2_1", "아시아", 27.17, 78.04)
+    uri_9, label_9 = nodes.build_age_zoomed_satellite_image(sat_sample, 9, "bld_2_1", "아시아", 27.17, 78.04)
+    uri_13, label_13 = nodes.build_age_zoomed_satellite_image(sat_sample, 13, "bld_2_1", "아시아", 27.17, 78.04)
+
+    assert Path(uri_5).is_file() and Path(uri_9).is_file() and Path(uri_13).is_file()
+    assert len({uri_5, uri_9, uri_13}) == 3
+    assert "저학년" in label_5 and "중간" in label_9 and "고학년" in label_13
+    print("YOUTUBE SELECTION & AGE SATELLITE ZOOM TESTS PASSED!")
+
+
 if __name__ == "__main__":
     test_quiz_bank_and_mock_data()
     test_input_guardrail()
     test_guardrail_blocks_spoiler_and_profanity()
+    test_youtube_selection_and_age_satellite_zoom()
     test_full_3stage_country_quiz_workflow()
